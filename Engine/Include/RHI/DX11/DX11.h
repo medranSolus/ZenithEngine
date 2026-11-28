@@ -7,6 +7,9 @@ ZE_WARNING_PUSH
 #include <d3d11_4.h>
 ZE_WARNING_POP
 
+// Slot for binding null UAVs to activate shader extensions on supported HW
+#define ZE_DX11_SHADER_EXTENSION_SLOT D3D11_1_UAV_SLOT_COUNT - 1
+
 namespace ZE::RHI::DX11
 {
 	// Wrappers for DirectX 11 interfaces (to avoid using multiple different versions)

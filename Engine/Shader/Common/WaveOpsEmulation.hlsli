@@ -3,7 +3,9 @@
 // Facilities to emulate support of wave intrinsics on targets that don't support them natively
 
 #ifdef _ZE_API_DX11
+#   define ZE_UAV_EXT_SLOT u63
 #	ifdef _ZE_GPU_AMD
+#       define AmdDxExtShaderIntrinsicsUAVSlot ZE_UAV_EXT_SLOT
 #		include "ags_shader_intrinsics_dx11.hlsl"
 
 // Pure AGS-supported intrinsics with extensions
@@ -299,7 +301,7 @@ uint WavePrefixSum(const in uint value)
     return sum;
 }
 #	elif defined(_ZE_GPU_NV)
-#       define NV_SHADER_EXTN_SLOT u7
+#       define NV_SHADER_EXTN_SLOT ZE_UAV_EXT_SLOT
 #       include "nvHLSLExtns.h"
 
 // Pure NVAPI-supported intrinsics with extensions

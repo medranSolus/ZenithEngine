@@ -39,6 +39,9 @@ float3 ApplyGamma(const in float3 linearColor)
 // Converts a color from sRGB gamma to linear light gamma
 float3 DeleteGamma(const in float3 srgb)
 {
+#ifdef _ZE_COMPILER_FXC
+#	pragma warning( disable : 3571 )
+#endif
 	const float3 cutoff = step(0.04045f, srgb);
 	const float3 higher = pow((srgb + 0.055f) / 1.055f, 2.4f);
 	const float3 lower = srgb / 12.92f;

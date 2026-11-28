@@ -65,6 +65,9 @@ namespace ZE::RHI::DX11::Binding
 		schema.slotsData = std::make_unique_for_overwrite<SlotData[]>(dataCount);
 		for (U32 i = 0, j = 0; const auto& entry : desc.Ranges)
 		{
+			ZE_ASSERT(entry.StartSlot > ZE_DX11_SHADER_EXTENSION_SLOT
+				|| entry.StartSlot + entry.Count < ZE_DX11_SHADER_EXTENSION_SLOT,
+				"Using bind slots that overlap with the HW extensions slots! Unexpected behavior might occur!");
 			if (entry.Flags & GFX::Binding::RangeFlag::Constant)
 			{
 				ZE_ASSERT(entry.StartSlot < D3D11_COMMONSHADER_INPUT_RESOURCE_REGISTER_COUNT, "Too much shader slots!");
