@@ -1,7 +1,7 @@
 #ifdef FFX_DOF_OPTION_COMBINE_IN_PLACE
-#	define ZE_DOF_CB_RANGE 6
+#	define ZE_DOF_CB_RANGE 5
 #else
-#	define ZE_DOF_CB_RANGE 7
+#	define ZE_DOF_CB_RANGE 6
 #endif
 #include "CB/ConstantsDOF.hlsli"
 #include "WaveOpsEmulation.hlsli"
@@ -10,10 +10,9 @@ UAV2D(colorOutput, float4, 0, 0);
 UAV2D(near, FfxHalfOpt4, 1, 1);
 UAV2D(far, FfxHalfOpt4, 2, 2);
 TEXTURE_EX(dilatedRadius, Texture2D<FfxFloat32x2>, 0, 3);
-TEXTURE_EX(bilatColor, Texture2D<FfxHalfOpt4>, 1, 4);
-TEXTURE_EX(depthInput, Texture2D<float>, 2, 5);
+TEXTURE_EX(depthInput, Texture2D<float>, 1, 4);
 #ifndef FFX_DOF_OPTION_COMBINE_IN_PLACE
-TEXTURE_EX(colorInput, Texture2D<float4>, 3, 6);
+TEXTURE_EX(colorInput, Texture2D<float4>, 2, 5);
 #endif
 
 void FfxDofStoreOutput(const in FfxUInt32x2 coord, const in FfxFloat32x4 color)
@@ -48,11 +47,6 @@ FfxHalfOpt4 FfxDofLoadFar(const in FfxUInt32x2 coord)
 FfxFloat32x2 FfxDofLoadDilatedRadius(const in FfxUInt32x2 coord)
 {
 	return tx_dilatedRadius[coord];
-}
-
-FfxHalfOpt4 FfxDofLoadInput(const in FfxUInt32x2 coord)
-{
-	return tx_bilatColor[coord];
 }
 
 FfxFloat32 FfxDofLoadFullDepth(const in FfxUInt32x2 coord)

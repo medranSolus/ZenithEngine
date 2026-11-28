@@ -1008,12 +1008,12 @@ namespace ZE::GFX::External::FFX
 		}
 		case FFX_DOF_PASS_COMPOSITE:
 		{
-			static const char* srvNames[] = { "r_internal_dilated_radius", "r_internal_bilat_color", "r_input_depth", "r_input_color", };
+			static const char* srvNames[] = { "r_internal_dilated_radius", "r_input_depth", "r_input_color", };
 			static const char* uavNames[] = { "rw_output_color", "rw_internal_near", "rw_internal_far" };
 			const FfxShaderBlob blob =
 			{
 				nullptr, 0, // Blob, data
-				1, 3U + !combinePlace, 3, 0, 0, 0, 0, // CBV, SRV tex, UAV tex, SRV buff, UAV buff, samplers, RT
+				1, 2U + !combinePlace, 3, 0, 0, 0, 0, // CBV, SRV tex, UAV tex, SRV buff, UAV buff, samplers, RT
 				cbvNames, SLOTS, COUNTS, nullptr, // CBV
 				srvNames, SLOTS, COUNTS, nullptr, // SRV tex
 				uavNames, SLOTS, COUNTS, nullptr, // UAV tex
