@@ -132,23 +132,34 @@ function(_prepare_shader_compile_for_api API SD_TYPE SD_TYPE_DIR SD_TYPE_SRC_LIS
     foreach(SD IN LISTS SD_TYPE_SRC_LIST)
         get_filename_component(SD_NAME ${SD} NAME_WE)
         set(SD_OUT "${SD_CSO_DIR}/${API}/${SD_NAME}.${SD_EXT}")
-        _add_shader_compile_command("${SD_COMPILER}" "${SD}" "${SD_OUT}" "${SD_NAME}.${SD_EXT}" "${SD_FLAGS};${API_FLAGS};${SD_CUSTOM_FLAGS}" "${${SD_TYPE}_TYPE_FLAG}" "${SD_TYPE}" "${SD_TYPE_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}")
+        _add_shader_compile_command("${SD_COMPILER}" "${SD}" "${SD_OUT}" "${SD_NAME}.${SD_EXT}" "${SD_FLAGS};${API_FLAGS};${SD_CUSTOM_FLAGS}" "${${SD_TYPE}_TYPE_FLAG}" "${SD_TYPE}" "${SD_TYPE_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}" FALSE)
             
         # Flatten whole original list of permutations into for correct mask indexing
         set(${SD_NAME}_PERMUTATION_MASK ${${SD_NAME}_PERMUTATIONS})
         list(APPEND ${SD_NAME}_PERMUTATION_MASK ${${SD_NAME}_PERMUTATIONS_${API}})
         string(REPLACE "|" ";" ${SD_NAME}_ORIGINAL_PERMUTATIONS "${${SD_NAME}_PERMUTATION_MASK}")
+
+        # Flag RHI specific shaders to require optimizations
+        string(REPLACE "|" ";" ${SD_NAME}_RHI_PERMUTATIONS "${${SD_NAME}_PERMUTATIONS_${API}}")
+        foreach(RHI_PERM IN LISTS ${SD_NAME}_RHI_PERMUTATIONS)
+            set_source_files_properties("${SD}" PROPERTIES "${RHI_PERM}${SD_EXT}" TRUE)
+        endforeach()
         _compile_shader_permutations("${SD_CSO_DIR}/${API}" "${SD_NAME}" "${SD_EXT}" "${${SD_NAME}_ORIGINAL_PERMUTATIONS}" "${SD_NAME}_" "${${SD_NAME}_PERMUTATION_MASK}" 0 "" FALSE
-            "${SD_COMPILER}" "${SD}" "${SD_FLAGS};${API_FLAGS};${SD_CUSTOM_FLAGS}" "${${SD_TYPE}_TYPE_FLAG}" "${SD_TYPE}" "${SD_TYPE_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}")
+            "${SD_COMPILER}" "${SD}" "${SD_FLAGS};${API_FLAGS};${SD_CUSTOM_FLAGS}" "${${SD_TYPE}_TYPE_FLAG}" "${SD_TYPE}" "${SD_TYPE_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}" FALSE)
     endforeach()
 endfunction()
 
 # Internal function for compiling shader
-function(_add_shader_compile_command SD_COMPILER SD SD_OUT SD_TARGET SD_FLAGS SHADER_MODEL SD_TYPE SD_TYPE_INC_DIR SD_INC_DIR SD_TYPE_INC_LIST SD_INC_LIST API)
+function(_add_shader_compile_command SD_COMPILER SD SD_OUT SD_TARGET SD_FLAGS SHADER_MODEL SD_TYPE SD_TYPE_INC_DIR SD_INC_DIR SD_TYPE_INC_LIST SD_INC_LIST API NEED_OPTIMIZATION)
+    if(${NEED_OPTIMIZATION})
+        string(REPLACE "/Od" "" FINAL_SD_FLAGS "${SD_FLAGS}")
+    else()
+        set(FINAL_SD_FLAGS "${SD_FLAGS}")
+    endif()
     set(SD_LIST "${SD_LIST};${SD_TARGET}" PARENT_SCOPE)
     add_custom_command(OUTPUT "${SD_OUT}"
         COMMAND "${SD_COMPILER}"
-        ARGS ${SD_FLAGS} /T ${SHADER_MODEL} /I "${SD_TYPE_INC_DIR}" /I "${SD_INC_DIR}" /D _ZE_API_${API} /D _ZE_STAGE_${SD_TYPE} /Fo "${SD_OUT}" "${SD}"
+        ARGS ${FINAL_SD_FLAGS} /T ${SHADER_MODEL} /I "${SD_TYPE_INC_DIR}" /I "${SD_INC_DIR}" /D _ZE_API_${API} /D _ZE_STAGE_${SD_TYPE} /Fo "${SD_OUT}" "${SD}"
         DEPENDS "${SD}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}"
         COMMENT "Compiling ${API} shader: ${SD_TARGET}" VERBATIM)
     add_custom_target("${SD_TARGET}" ALL
@@ -158,14 +169,14 @@ endfunction()
 
 # Internal function for compiling shader permutations
 function(_compile_shader_permutations OUT_DIR SD_NAME SD_EXT PERMUTATIONS CURRENT_NAME CURRENT_PERMUTATIONS CURRENT_MASK CURRENT_FLAGS INNER_CALL
-    SD_COMPILER SD SD_FLAGS SHADER_MODEL SD_TYPE SD_TYPE_INC_DIR SD_INC_DIR SD_TYPE_INC_LIST SD_INC_LIST API)
+    SD_COMPILER SD SD_FLAGS SHADER_MODEL SD_TYPE SD_TYPE_INC_DIR SD_INC_DIR SD_TYPE_INC_LIST SD_INC_LIST API NEED_OPTIMIZATION)
     # Only traverse when there are any perumutations
     list(LENGTH PERMUTATIONS LIST_LEN)
     if(NOT (${LIST_LEN} EQUAL 0))
         # Don't add new permutation on first call since it's default one
         if(${INNER_CALL})
             set(PERM_OUT "${OUT_DIR}/${CURRENT_NAME}.${SD_EXT}")
-            _add_shader_compile_command("${SD_COMPILER}" "${SD}" "${PERM_OUT}" "${CURRENT_NAME}.${SD_EXT}" "${SD_FLAGS}${CURRENT_FLAGS}" "${SHADER_MODEL}" "${SD_TYPE}" "${SD_TYPE_INC_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}")
+            _add_shader_compile_command("${SD_COMPILER}" "${SD}" "${PERM_OUT}" "${CURRENT_NAME}.${SD_EXT}" "${SD_FLAGS}${CURRENT_FLAGS}" "${SHADER_MODEL}" "${SD_TYPE}" "${SD_TYPE_INC_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}" ${NEED_OPTIMIZATION})
         endif()
         # Go through all permutation variants
         foreach(PERM IN LISTS CURRENT_PERMUTATIONS)
@@ -197,10 +208,21 @@ function(_compile_shader_permutations OUT_DIR SD_NAME SD_EXT PERMUTATIONS CURREN
                         string(REPLACE "," ";/D" PERM_DEFINE_LIST "${PERM_DEFINE}")
                         math(EXPR POS "${POS} + 1")
                         string(SUBSTRING "${PERM_ELEMENT}" "${POS}" -1 PERM_SUFFIX)
-
+                        
+                        # Sanity check if need optimization in case of RHI-specific extensions
+                        get_source_file_property(RHI_OPTIMIZATION "${SD}" "${PERM_ELEMENT}${SD_EXT}")
+                        if(${RHI_OPTIMIZATION} EQUAL NOTFOUND)
+                            set(RHI_OPTIMIZATION FALSE)
+                        endif()
+                        if(${NEED_OPTIMIZATION} OR ${RHI_OPTIMIZATION})
+                            set(OPTIMIZATION_REQUIRED TRUE)
+                        else()
+                            set(OPTIMIZATION_REQUIRED FALSE)
+                        endif()
+                        
                         # Process other permutations
                         _compile_shader_permutations("${OUT_DIR}" "${SD_NAME}" "${SD_EXT}" "${PERMUTATIONS}" "${CURRENT_NAME}${PERM_SUFFIX}" "${INNER_PERM}" "${NEW_MASK}" "${CURRENT_FLAGS};/D${PERM_DEFINE_LIST}" TRUE
-                            "${SD_COMPILER}" "${SD}" "${SD_FLAGS}" "${SHADER_MODEL}" "${SD_TYPE}" "${SD_TYPE_INC_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}")
+                            "${SD_COMPILER}" "${SD}" "${SD_FLAGS}" "${SHADER_MODEL}" "${SD_TYPE}" "${SD_TYPE_INC_DIR}" "${SD_INC_DIR}" "${SD_TYPE_INC_LIST}" "${SD_INC_LIST}" "${API}" ${OPTIMIZATION_REQUIRED})
                     endif()
                 endif()
             endforeach()
