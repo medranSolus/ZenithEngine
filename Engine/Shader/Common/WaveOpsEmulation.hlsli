@@ -10,25 +10,112 @@
 
 // Pure AGS-supported intrinsics with extensions
 
+uint WaveActiveBitAnd(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveBitAnd(expr);
+}
+
+uint WaveActiveBitOr(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveBitOr(expr);
+}
+
+uint WaveActiveBitXor(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveBitXor(expr);
+}
+
 uint WaveActiveCountBits(bool bBit)
 {
-	uint2 bits = countbits(AmdDxExtShaderIntrinsics_Ballot(bBit));
-	return bits.x + bits.y;
+    uint2 ballot = AmdDxExtShaderIntrinsics_Ballot(bBit);
+    return countbits(ballot.x) + countbits(ballot.y);
 }
 
-bool WaveActiveAnyTrue(bool expr)
+float WaveActiveMax(const in float expr)
 {
-	return any(AmdDxExtShaderIntrinsics_Ballot(expr) != 0);
+    return AmdDxExtShaderIntrinsics_WaveActiveMax(expr);
 }
 
-uint4 WaveActiveBallot(bool expr)
+uint WaveActiveMax(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveMax(expr);
+}
+
+float WaveActiveMin(const in float expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveMin(expr);
+}
+
+uint WaveActiveMin(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveMin(expr);
+}
+
+float WaveActiveProduct(const in float expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveProduct(expr);
+}
+
+uint WaveActiveProduct(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveProduct(expr);
+}
+
+float WaveActiveSum(const in float expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveSum(expr);
+}
+
+uint WaveActiveSum(const in uint expr)
+{
+    return AmdDxExtShaderIntrinsics_WaveActiveSum(expr);
+}
+
+bool WaveActiveAllTrue(const in bool expr)
+{
+    uint2 ballot = AmdDxExtShaderIntrinsics_Ballot(expr);
+    uint2 execMask = AmdDxExtShaderIntrinsics_Ballot(true);
+    return (ballot.x == execMask.x) && (ballot.y == execMask.y);
+}
+
+bool WaveActiveAnyTrue(const in bool expr)
+{
+    return any(AmdDxExtShaderIntrinsics_Ballot(expr) != 0);
+}
+
+uint4 WaveActiveBallot(const in bool expr)
 {
 	return uint4(AmdDxExtShaderIntrinsics_Ballot(expr), 0, 0);
+}
+
+uint WaveGetLaneCount()
+{
+	return AmdDxExtShaderIntrinsics_GetWaveSize();
 }
 
 uint WaveGetLaneIndex()
 {
 	return AmdDxExtShaderIntrinsics_LaneId();
+}
+
+float WavePrefixProduct(const in float value)
+{
+    return AmdDxExtShaderIntrinsics_WavePrefixProduct(value);
+}
+
+uint WavePrefixProduct(const in uint value)
+{
+    return AmdDxExtShaderIntrinsics_WavePrefixProduct(value);
+}
+
+float WavePrefixSum(const in float value)
+{
+    return AmdDxExtShaderIntrinsics_WavePrefixSum(value);
+}
+
+uint WavePrefixSum(const in uint value)
+{
+    return AmdDxExtShaderIntrinsics_WavePrefixSum(value);
 }
 
 float WaveReadLaneFirst(const in float expr)
@@ -81,11 +168,6 @@ uint4 WaveReadLaneAt(const in uint4 expr, const in uint laneIndex)
 	return uint4(WaveReadLaneAt(expr.xy, laneIndex), WaveReadLaneAt(expr.zw, laneIndex));
 }
 
-uint WaveGetLaneCount()
-{
-	return 64; // Upper bound
-}
-
 // Intrinsics depending on others
 
 float QuadReadAcrossDiagonal(const in float localValue)
@@ -130,124 +212,9 @@ uint QuadReadAcrossY(const in uint localValue)
     return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 2U);
 }
 
-bool WaveActiveAllTrue(bool expr)
-{
-	return !WaveActiveAnyTrue(!expr);
-}
-
 bool WaveActiveAllEqual(const in float expr)
 {
 	return WaveActiveAllTrue(expr == WaveReadLaneFirst(expr));
-}
-
-uint WaveActiveBitAnd(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint acc = 0xFFFFFFFF;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        acc &= WaveReadLaneAt(expr, lane);
-    return acc;
-}
-
-uint WaveActiveBitOr(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint acc = 0;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        acc |= WaveReadLaneAt(expr, lane);
-    return acc;
-}
-
-uint WaveActiveBitXor(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint acc = 0;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        acc ^= WaveReadLaneAt(expr, lane);
-    return acc;
-}
-
-float WaveActiveMax(const in float expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    float result = expr;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        result = max(result, WaveReadLaneAt(expr, lane));
-    return result;
-}
-
-uint WaveActiveMax(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint result = expr;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        result = max(result, WaveReadLaneAt(expr, lane));
-    return result;
-}
-
-float WaveActiveMin(const in float expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    float result = expr;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        result = min(result, WaveReadLaneAt(expr, lane));
-    return result;
-}
-
-uint WaveActiveMin(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint result = expr;
-    [loop]
-    for (uint lane = 0u; lane < laneCount; ++lane)
-        result = min(result, WaveReadLaneAt(expr, lane));
-    return result;
-}
-
-float WaveActiveProduct(const in float expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    float prod = 1.0f;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        prod *= WaveReadLaneAt(expr, lane);
-    return prod;
-}
-
-uint WaveActiveProduct(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint prod = 1;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        prod *= WaveReadLaneAt(expr, lane);
-    return prod;
-}
-
-float WaveActiveSum(const in float expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    float sum = 0.0f;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        sum += WaveReadLaneAt(expr, lane);
-    return sum;
-}
-
-uint WaveActiveSum(const in uint expr)
-{
-    uint laneCount = WaveGetLaneCount();
-    uint sum = 0;
-    [loop]
-    for (uint lane = 0; lane < laneCount; ++lane)
-        sum += WaveReadLaneAt(expr, lane);
-    return sum;
 }
 
 uint WavePrefixCountBits(const in bool bBit)
@@ -256,49 +223,9 @@ uint WavePrefixCountBits(const in bool bBit)
     uint4 ballot = WaveActiveBallot(bBit);
 
     uint maskLow  = (laneId < 32) ? ((1U << laneId) - 1) : 0xFFFFFFFF;
-    uint maskHigh = (laneId > 32) ? ((1U << (laneId - 32)) - 1) : 0;
+    uint maskHigh = (laneId >= 32) ? ((1U << (laneId - 32)) - 1) : 0;
 
     return countbits(ballot.x & maskLow) + countbits(ballot.y & maskHigh);
-}
-
-float WavePrefixProduct(const in float value)
-{
-    uint laneId = WaveGetLaneIndex();
-    float prod = 1.0f;
-    [loop]
-    for (uint lane = 0; lane < laneId; ++lane)
-        prod *= WaveReadLaneAt(value, lane);
-    return prod;
-}
-
-uint WavePrefixProduct(const in uint value)
-{
-    uint laneId = WaveGetLaneIndex();
-    uint prod = 1;
-    [loop]
-    for (uint lane = 0; lane < laneId; ++lane)
-        prod *= WaveReadLaneAt(value, lane);
-    return prod;
-}
-
-float WavePrefixSum(const in float value)
-{
-    uint laneId = WaveGetLaneIndex();
-    float sum = 0.0f;
-    [loop]
-    for (uint lane = 0; lane < laneId; ++lane)
-        sum += WaveReadLaneAt(value, lane);
-    return sum;
-}
-
-uint WavePrefixSum(const in uint value)
-{
-    uint laneId = WaveGetLaneIndex();
-    uint sum = 0;
-    [loop]
-    for (uint lane = 0; lane < laneId; ++lane)
-        sum += WaveReadLaneAt(value, lane);
-    return sum;
 }
 #	elif defined(_ZE_GPU_NV)
 #       define NV_SHADER_EXTN_SLOT ZE_UAV_EXT_SLOT
@@ -429,17 +356,17 @@ uint WaveActiveSum(const in uint expr)
     return v;
 }
 
-bool WaveActiveAllTrue(bool expr)
+bool WaveActiveAllTrue(const in bool expr)
 {
     return NvAll(expr);
 }
 
-bool WaveActiveAnyTrue(bool expr)
+bool WaveActiveAnyTrue(const in bool expr)
 {
     return NvAny(expr);
 }
 
-uint4 WaveActiveBallot(bool expr)
+uint4 WaveActiveBallot(const in bool expr)
 {
     return uint4(NvBallot(expr), 0, 0, 0);
 }
@@ -456,12 +383,14 @@ uint WaveGetLaneIndex()
 
 float WaveReadLaneFirst(const in float expr)
 {
-	return asfloat(NvShfl(asint(expr), 0));
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asfloat(NvShfl(asint(expr), firstLane));
 }
 
 uint WaveReadLaneFirst(const in uint expr)
 {
-	return asuint(NvShfl(asint(expr), 0));
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asuint(NvShfl(asint(expr), firstLane));
 }
 
 float WaveReadLaneAt(const in float expr, const in uint laneIndex)
@@ -697,17 +626,17 @@ uint WaveActiveSum(const in uint expr)
     return 0;
 }
 
-bool WaveActiveAllTrue(bool expr)
+bool WaveActiveAllTrue(const in bool expr)
 {
     return false;
 }
 
-bool WaveActiveAnyTrue(bool expr)
+bool WaveActiveAnyTrue(const in bool expr)
 {
     return false;
 }
 
-uint4 WaveActiveBallot(bool expr)
+uint4 WaveActiveBallot(const in bool expr)
 {
     return uint4(0, 0, 0, 0);
 }
