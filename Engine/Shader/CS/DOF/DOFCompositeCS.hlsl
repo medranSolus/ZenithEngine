@@ -58,6 +58,9 @@ FfxFloat32 FfxDofLoadFullDepth(const in FfxUInt32x2 coord)
 #	define FFX_DOF_OPTION_COMBINE_IN_PLACE 0
 #endif
 
+#if defined(_ZE_API_DX11) && defined(_ZE_GPU_AMD)
+#	define FFX_DOF_OPTION_NO_QUAD_SWIZ
+#endif
 #include "WarningGuardOn.hlsli"
 #include "dof/ffx_dof_composite.h"
 #include "WarningGuardOff.hlsli"
