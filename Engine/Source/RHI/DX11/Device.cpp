@@ -28,14 +28,14 @@ namespace ZE::RHI::DX11
 		context = std::move(dev.context);
 
 		std::swap(gpuCtx, dev.gpuCtx);
-		displayProps = std::move(dev.displayProps);
+		vendor = dev.vendor;
 	}
 
 	Device::~Device()
 	{
 		if (device)
 		{
-			switch (Settings::GpuVendor)
+			switch (vendor)
 			{
 			case GFX::VendorGPU::Intel:
 			{
@@ -68,15 +68,15 @@ namespace ZE::RHI::DX11
 
 	Expected<Device> Device::Create(const Window::MainWindow& window, U32 descriptorCount) noexcept
 	{
+		Device dev;
 		DX::ComPtr<DX::IFactory> factory;
 		ZE_EXPECT_RET_FAILED(factory, DX::CreateFactory());
-		DX::ComPtr<DX::IAdapter> adapter = DX::CreateAdapter(factory);
+		DX::ComPtr<DX::IAdapter> adapter = DX::CreateAdapter(factory, dev.vendor);
 		if (adapter == nullptr)
 		{
 			ZE_DX_RET_FAILED_EXPECT(DX::Error::NO_ADAPTER_ERROR);
 		}
 
-		Device dev;
 #if _ZE_DEBUG_GFX_API
 		ZE_EXPECT_RET_FAILED(dev.debugManager, DX::DebugInfoManager::Create());
 		DX::DebugInfoManager::Register(dev.debugManager);
@@ -84,7 +84,7 @@ namespace ZE::RHI::DX11
 
 		constexpr D3D_FEATURE_LEVEL FEATURE_LEVEL = D3D_FEATURE_LEVEL_11_1;
 		// Initialize via hardware specific functions
-		switch (Settings::GpuVendor)
+		switch (dev.vendor)
 		{
 		case GFX::VendorGPU::AMD:
 		{
@@ -175,7 +175,7 @@ namespace ZE::RHI::DX11
 		}
 
 		// Add remaining extension ctx
-		if (Settings::GpuVendor == GFX::VendorGPU::Intel)
+		if (dev.vendor == GFX::VendorGPU::Intel)
 		{
 			if (SUCCEEDED(INTC_LoadExtensionsLibrary()))
 			{
@@ -230,14 +230,6 @@ namespace ZE::RHI::DX11
 #if _ZE_GFX_MARKERS
 		ZE_DX_RET_FAILED_EXPECT(dev.context.As(&dev.tagManager));
 #endif
-
-		// No RT on DX11
-		Settings::RayTracingTier = GFX::RayTracingTier::None;
-		// No support for 8 bit indices on DirectX
-		Settings::SetU8IndexBuffers(false);
-		Settings::SetGfxSupportSSSR(false);
-		Settings::SetGfxSupportAsyncQueue(false);
-
 		return dev;
 	}
 
@@ -245,5 +237,22 @@ namespace ZE::RHI::DX11
 	{
 		for (U32 i = 0; i < count; ++i)
 			Execute(cls[i]);
+	}
+
+	GFX::DeviceCaps Device::GetCapabilities() const noexcept
+	{
+		GFX::DeviceCaps caps = {};
+		caps.Vendor = vendor;
+		caps.MaxRenderTargets = D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT;
+		caps.RtTier = GFX::RayTracingTier::None;
+		caps.Support.SSSR = false;
+		caps.Support.DOF = vendor == GFX::VendorGPU::Nvidia || vendor == GFX::VendorGPU::AMD;
+		caps.Support.PIX = false;
+		caps.Support.AsyncQueue = false;
+		caps.Support.IndexBufferU8 = false;
+		caps.Support.HBAO = true;
+		caps.Support.FfxFsr = false;
+		caps.Support.XeSS = vendor == GFX::VendorGPU::Intel;
+		return caps;
 	}
 }

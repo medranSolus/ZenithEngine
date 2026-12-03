@@ -1010,10 +1010,10 @@ namespace ZE::GFX::Pipeline
 			TextureLayout InputLayout = TextureLayout::Undefined;
 			TextureLayout OutputLayout = TextureLayout::Undefined;
 			ResourceAccesses PossibleAccess = Base(ResourceAccess::None);
-			bool WorkGfx = false;
-			bool WorkCompute = false;
-			bool WorkRayTracing = false;
-			bool AsyncQueue = false;
+			bool WorkGfx : 1 = false;
+			bool WorkCompute : 1 = false;
+			bool WorkRayTracing : 1 = false;
+			bool AsyncQueue : 1 = false;
 			U32 ExecGroupIndex = 0;
 			U32 PassGroupIndex = 0;
 
@@ -1324,7 +1324,7 @@ namespace ZE::GFX::Pipeline
 									}
 									else if (graph.finalizationFlags & GraphFinalizeFlag::NoSplitBarriersUseBegin)
 										beginExecGroup.PassGroups[begin.PassGroupIndex + 1].StartBarriers.emplace_back(barrier);
-									else if (graph.finalizationFlags & GraphFinalizeFlag::NoSplitBarriersUseEnd || (_ZE_MODE_DEBUG || _ZE_MODE_DEV ? Settings::IsEnabledSplitRenderSubmissions() : false))
+									else if (graph.finalizationFlags & GraphFinalizeFlag::NoSplitBarriersUseEnd || (_ZE_MODE_DEBUG || _ZE_MODE_DEV ? Settings::GfxConfig.IsActiveSplitRenderSubmissions() : false))
 										end.GetPassGroup(graph, endExecGroup).StartBarriers.emplace_back(barrier);
 									else
 									{
@@ -1898,7 +1898,7 @@ namespace ZE::GFX::Pipeline
 				}
 			}
 		}
-		asyncComputeEnabled &= Settings::IsSupportedAsyncQueue();
+		asyncComputeEnabled &= Settings::GfxConfig.GetDeviceCaps().Support.AsyncQueue;
 		ZE_PERF_STOP();
 
 		ZE_PERF_START("RenderGraphBuilder::ComputeGraph - check correct resources flags");
@@ -2429,15 +2429,15 @@ namespace ZE::GFX::Pipeline
 			ImGui::Columns(1);
 
 			ImGui::Text("Ambient color");
-			ImGui::BeginDisabled(Settings::IsEnabledIBL() || Settings::IsEnabledSSSR());
+			ImGui::BeginDisabled(Settings::GfxConfig.IsActiveIBL() || Settings::GfxConfig.IsActiveSSSR());
 			ImGui::SetNextItemWidth(-5.0f);
 			settingsChange |= ImGui::ColorEdit3("##ambient_color", reinterpret_cast<float*>(&graph.execData.SettingsData.AmbientLight),
 				ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoLabel);
 			ImGui::EndDisabled();
 
-			bool ibl = Settings::IsEnabledIBL();
+			bool ibl = Settings::GfxConfig.IsActiveIBL();
 			ImGui::Checkbox("Use IBL", &ibl);
-			Settings::SetIBL(ibl);
+			Settings::GfxConfig.SetIBL(ibl);
 			ImGui::NewLine();
 		}
 

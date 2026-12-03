@@ -58,7 +58,7 @@ namespace ZE::GFX
 #if _ZE_GFX_MARKERS
 	constexpr void CommandList::TagBegin(GFX::Device& dev, std::string_view tag, Pixel color) const noexcept
 	{
-		if (Settings::IsEnabledGfxTags())
+		if (Settings::GfxConfig.IsActiveGpuTags())
 		{
 			ZE_RHI_BACKEND_CALL(TagBegin, dev, tag, color);
 		}
@@ -66,7 +66,7 @@ namespace ZE::GFX
 
 	constexpr void CommandList::TagEnd(GFX::Device& dev) const noexcept
 	{
-		if (Settings::IsEnabledGfxTags())
+		if (Settings::GfxConfig.IsActiveGpuTags())
 		{
 			ZE_RHI_BACKEND_CALL(TagEnd, dev);
 		}

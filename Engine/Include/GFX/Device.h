@@ -29,8 +29,8 @@ namespace ZE::GFX
 
 		void* GetHandle() const noexcept { ZE_RHI_BACKEND_CALL_RET(GetHandle); }
 
-		constexpr void OnMonitorChanged(const Window::MainWindow& window) { ZE_RHI_BACKEND_CALL(OnMonitorChanged, window); }
-		constexpr const DisplayProperties& GetDisplayProperties() const noexcept { const DisplayProperties* props; ZE_RHI_BACKEND_CALL_RET_VAR(props, GetDisplayProperties); return *props; }
+		constexpr DisplayProperties GetDisplayProperties(const Window::MainWindow& window) const noexcept { ZE_RHI_BACKEND_CALL_RET(GetDisplayProperties, window); }
+		constexpr DeviceCaps GetCapabilities() const noexcept { ZE_RHI_BACKEND_CALL_RET(GetCapabilities); }
 
 		constexpr U64 GetMainFence() const noexcept { ZE_RHI_BACKEND_CALL_RET(GetMainFence); }
 		constexpr U64 GetComputeFence() const noexcept { ZE_RHI_BACKEND_CALL_RET(GetComputeFence); }
@@ -91,13 +91,13 @@ namespace ZE::GFX
 		constexpr void EndFrame() noexcept { ZE_RHI_BACKEND_CALL(EndFrame); }
 
 #if _ZE_GFX_MARKERS
-		constexpr void TagBeginMain(std::string_view tag, Pixel color) const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagBeginMain, tag, color); } }
-		constexpr void TagBeginCompute(std::string_view tag, Pixel color) const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagBeginCompute, tag, color); } }
-		constexpr void TagBeginCopy(std::string_view tag, Pixel color) const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagBeginCopy, tag, color); } }
+		constexpr void TagBeginMain(std::string_view tag, Pixel color) const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagBeginMain, tag, color); } }
+		constexpr void TagBeginCompute(std::string_view tag, Pixel color) const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagBeginCompute, tag, color); } }
+		constexpr void TagBeginCopy(std::string_view tag, Pixel color) const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagBeginCopy, tag, color); } }
 
-		constexpr void TagEndMain() const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagEndMain); } }
-		constexpr void TagEndCompute() const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagEndCompute); } }
-		constexpr void TagEndCopy() const noexcept { if (Settings::IsEnabledGfxTags()) { ZE_RHI_BACKEND_CALL(TagEndCopy); } }
+		constexpr void TagEndMain() const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagEndMain); } }
+		constexpr void TagEndCompute() const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagEndCompute); } }
+		constexpr void TagEndCopy() const noexcept { if (Settings::GfxConfig.IsActiveGpuTags()) { ZE_RHI_BACKEND_CALL(TagEndCopy); } }
 #endif
 
 		// CPU side wait for all the commands to finish on GPU

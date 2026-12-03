@@ -14,7 +14,7 @@ namespace ZE::RHI::DX
 		return factory;
 	}
 
-	ComPtr<IAdapter> CreateAdapter(ComPtr<IFactory> factory) noexcept
+	ComPtr<IAdapter> CreateAdapter(ComPtr<IFactory> factory, GFX::VendorGPU& chosenVendor) noexcept
 	{
 		ComPtr<IAdapter> adapter = nullptr;
 		for (U32 i = 0; true; ++i)
@@ -32,17 +32,17 @@ namespace ZE::RHI::DX
 					{
 					case 0x10DE:
 					{
-						Settings::GpuVendor = GFX::VendorGPU::Nvidia;
+						chosenVendor = GFX::VendorGPU::Nvidia;
 						break;
 					}
 					case 0x1002:
 					{
-						Settings::GpuVendor = GFX::VendorGPU::AMD;
+						chosenVendor = GFX::VendorGPU::AMD;
 						break;
 					}
 					case 0x8086:
 					{
-						Settings::GpuVendor = GFX::VendorGPU::Intel;
+						chosenVendor = GFX::VendorGPU::Intel;
 						break;
 					}
 					}
@@ -50,15 +50,13 @@ namespace ZE::RHI::DX
 					// Check if any monitor is attached to the GPU
 					// or if Nvidia Optimus is enabled (no output but still returned as first GPU in the list)
 					ComPtr<IDXGIOutput> output = nullptr;
-					if (SUCCEEDED(adapter->EnumOutputs(0, &output)) || Settings::GpuVendor == GFX::VendorGPU::Nvidia)
-						break;
-					else
-						Settings::GpuVendor = GFX::VendorGPU::Unknown;
-					break;
+					if (SUCCEEDED(adapter->EnumOutputs(0, &output)) || chosenVendor == GFX::VendorGPU::Nvidia)
+						return adapter;
+					chosenVendor = GFX::VendorGPU::Unknown;
 				}
 			}
 		}
-		return adapter;
+		return nullptr;
 	}
 
 	Expected<ComPtr<ISwapChain>> CreateSwapChain(ComPtr<IFactory> factory,
@@ -67,7 +65,7 @@ namespace ZE::RHI::DX
 		DXGI_SWAP_CHAIN_DESC1 swapDesc = {};
 		swapDesc.Width = 0; // Use window sizes
 		swapDesc.Height = 0;
-		swapDesc.Format = GetDXFormat(Utils::RemoveSRGB(Settings::BackbufferFormat));
+		swapDesc.Format = GetDXFormat(Utils::RemoveSRGB(Settings::GfxConfig.GetBackbufferFormat()));
 		swapDesc.Stereo = FALSE;
 		swapDesc.SampleDesc.Count = 1; // Used only in bitblt swap model
 		swapDesc.SampleDesc.Quality = 0;

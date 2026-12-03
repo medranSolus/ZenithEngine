@@ -25,7 +25,7 @@ namespace ZE::GFX::Pipeline::RenderPass::CACAO
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::AmbientOcclusionType == AOType::CACAO; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentAO() == AOType::CACAO; }
 
 	PassDesc GetDesc() noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

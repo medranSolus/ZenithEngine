@@ -729,11 +729,11 @@ namespace ZE::RHI::DX11::Pipeline
 
 	void FrameBuffer::BeginRasterSparse(GFX::CommandList& cl, const RID* rtv, U8 count) const noexcept
 	{
-		ZE_ASSERT(count <= Settings::MAX_RENDER_TARGETS, "Too many render targets!");
+		ZE_ASSERT(count <= D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT, "Too many render targets!");
 
 		EnterRaster(cl);
-		ID3D11RenderTargetView* handles[Settings::MAX_RENDER_TARGETS];
-		D3D11_VIEWPORT vieports[Settings::MAX_RENDER_TARGETS];
+		ID3D11RenderTargetView* handles[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D11_VIEWPORT vieports[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT];
 		U8 realCount = 0;
 		for (U32 i = 0; i < count; ++i)
 		{
@@ -755,13 +755,13 @@ namespace ZE::RHI::DX11::Pipeline
 
 	void FrameBuffer::BeginRasterSparse(GFX::CommandList& cl, const RID* rtv, RID dsv, U8 count) const noexcept
 	{
-		ZE_ASSERT(count <= Settings::MAX_RENDER_TARGETS, "Too many render targets!");
+		ZE_ASSERT(count <= D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT, "Too many render targets!");
 		ZE_ASSERT(dsv != BACKBUFFER_RID, "Cannot use backbuffer as depth stencil!");
 		ZE_ASSERT(GetDSV(dsv), "Current resource is not suitable for being depth stencil!");
 
 		EnterRaster(cl);
-		ID3D11RenderTargetView* handles[Settings::MAX_RENDER_TARGETS];
-		D3D11_VIEWPORT vieports[Settings::MAX_RENDER_TARGETS];
+		ID3D11RenderTargetView* handles[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D11_VIEWPORT vieports[D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT];
 		U8 realCount = 0;
 		for (U32 i = 0; i < count; ++i)
 		{

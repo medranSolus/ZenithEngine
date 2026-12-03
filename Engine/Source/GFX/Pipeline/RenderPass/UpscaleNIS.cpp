@@ -40,10 +40,10 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleNIS
 			if (passData.Float16Support)
 			{
 				shaderName += 'H';
-				if (Settings::GpuVendor == VendorGPU::Nvidia)
+				if (Settings::GfxConfig.GetDeviceCaps().Vendor == VendorGPU::Nvidia)
 					passData.BlockHeight = 32;
 			}
-			if (Settings::GpuVendor == VendorGPU::Nvidia)
+			if (Settings::GfxConfig.GetDeviceCaps().Vendor == VendorGPU::Nvidia)
 				shaderName += 'V';
 			Resource::Shader shader;
 			ZE_EXPECT_RET_FAILED(shader, Resource::Shader::Create(dev, shaderName));

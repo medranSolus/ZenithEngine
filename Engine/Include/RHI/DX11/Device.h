@@ -17,8 +17,6 @@ namespace ZE::RHI::DX11
 {
 	class Device final
 	{
-		static_assert(Settings::MAX_RENDER_TARGETS <= D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT, "Incorrect number of max render targets for pass!");
-
 #if _ZE_DEBUG_GFX_API
 		DX::DebugInfoManager debugManager;
 #endif
@@ -42,8 +40,7 @@ namespace ZE::RHI::DX11
 			~HWData() {}
 
 		} gpuCtx = {};
-
-		GFX::DisplayProperties displayProps = {};
+		GFX::VendorGPU vendor = GFX::VendorGPU::Unknown;
 
 #if _ZE_GFX_MARKERS
 		void TagBegin(std::string_view tag) const noexcept { tagManager->BeginEvent(Utils::ToUTF16(tag).c_str()); }
@@ -83,7 +80,7 @@ namespace ZE::RHI::DX11
 		constexpr bool IsHwExtensionPresent() const noexcept;
 
 		void* GetHandle() const noexcept { return GetDevice(); }
-		const GFX::DisplayProperties* GetDisplayProperties() const noexcept { return &displayProps; }
+		GFX::DisplayProperties GetDisplayProperties(const Window::MainWindow& window) const noexcept { return DX::GetDisplayProperties(window.GetHandle()); }
 
 		Status WaitMain(U64 val) const noexcept { return {}; }
 		Status WaitCompute(U64 val) const noexcept { return {}; }
@@ -118,9 +115,9 @@ namespace ZE::RHI::DX11
 		void ExecuteCompute(GFX::CommandList& cl) const noexcept { Execute(cl); }
 		void ExecuteCopy(GFX::CommandList& cl) const noexcept { Execute(cl); }
 
-		void OnMonitorChanged(const Window::MainWindow& window) noexcept { displayProps = DX::GetDisplayProperties(window.GetHandle()); }
-
 		void Execute(GFX::CommandList* cls, U32 count) const noexcept;
+
+		GFX::DeviceCaps GetCapabilities() const noexcept;
 
 		// Gfx API Internal
 
@@ -135,7 +132,7 @@ namespace ZE::RHI::DX11
 #pragma region Functions
 	constexpr bool Device::IsHwExtensionPresent() const noexcept
 	{
-		switch (Settings::GpuVendor)
+		switch (vendor)
 		{
 		case GFX::VendorGPU::Intel:
 			return gpuCtx.Intel;

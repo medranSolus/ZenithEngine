@@ -550,7 +550,7 @@ namespace ZE::RHI::DX12
 		request.Options.DestinationType = DSTORAGE_REQUEST_DESTINATION_BUFFER;
 
 #if !_ZE_MODE_RELEASE
-		if (Settings::IsEnabledCopySourceGPUData() && srcStatic)
+		if (Settings::GfxConfig.IsActiveCopySourceDataGPU() && srcStatic)
 		{
 			auto memCopy = std::make_shared<U8[]>(bytes);
 			std::memcpy(memCopy.get(), srcStatic, bytes);

@@ -44,7 +44,7 @@ namespace ZE::GFX::Pipeline::RenderPass::Lambertian
 		PixelFormat formatAlbedo, PixelFormat formatMaterialParams, PixelFormat formatMotion, PixelFormat formatReactive) noexcept
 	{
 		const bool isMotion = Settings::ComputeMotionVectors();
-		const bool isReactive = IsReactiveRequired(Settings::Upscaler);
+		const bool isReactive = IsReactiveRequired(Settings::GfxConfig.GetCurrentUpscaler());
 		if (isMotion != passData.MotionEnabled || isReactive != passData.ReactiveEnabled)
 		{
 			passData.MotionEnabled = isMotion;
@@ -122,7 +122,7 @@ namespace ZE::GFX::Pipeline::RenderPass::Lambertian
 		passData->StatesSolid = std::make_unique<Resource::PipelineStateGfx[]>(stateIndex);
 		passData->StatesTransparent = std::make_unique<Resource::PipelineStateGfx[]>(stateIndex);
 		passData->MotionEnabled = !Settings::ComputeMotionVectors();
-		passData->ReactiveEnabled = !IsReactiveRequired(Settings::Upscaler);
+		passData->ReactiveEnabled = !IsReactiveRequired(Settings::GfxConfig.GetCurrentUpscaler());
 		auto operation = Update(dev, buildData, *passData, formatDS, formatNormal, formatAlbedo, formatMaterialParams, formatMotion, formatReactive);
 		if (!operation)
 			return std::unexpected(operation.error());
@@ -146,7 +146,7 @@ namespace ZE::GFX::Pipeline::RenderPass::Lambertian
 
 		ZE_ASSERT(data.MotionEnabled == Settings::ComputeMotionVectors(),
 			"Lambertian pass not updated for changed motion vectors output settings!");
-		ZE_ASSERT(data.ReactiveEnabled == IsReactiveRequired(Settings::Upscaler),
+		ZE_ASSERT(data.ReactiveEnabled == IsReactiveRequired(Settings::GfxConfig.GetCurrentUpscaler()),
 			"Lambertian pass not updated for changed reactive mask output settings!");
 
 		const Matrix viewProjection = Math::XMLoadFloat4x4(&renderData.DynamicData.ViewProjectionTps);

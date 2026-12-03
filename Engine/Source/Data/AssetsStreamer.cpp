@@ -497,7 +497,7 @@ namespace ZE::Data
 					meshData.PackedMesh = std::make_shared<U8[]>(vertexOffset + meshData.VertexCount * meshData.VertexSize);
 					indexTask = Settings::GetThreadPool().Schedule(ThreadPriority::Normal, ParseIndices<U32>, reinterpret_cast<U32*>(meshData.PackedMesh.get() + indexOffset), mesh);
 				}
-				else if (!Settings::IsEnabledU8IndexBuffers() || meshData.IndexCount >= UINT8_MAX)
+				else if (!Settings::GfxConfig.GetDeviceCaps().Support.IndexBufferU8 || meshData.IndexCount >= UINT8_MAX)
 				{
 					indexSize = sizeof(U16);
 					vertexOffset = Math::AlignUp<U32>(meshData.IndexCount * sizeof(U16) + indexOffset, GFX::Resource::MeshData::VERTEX_BUFFER_ALIGNMENT);

@@ -42,7 +42,7 @@ namespace ZE::GFX::External
 #if _ZE_NGX_ENABLED
 	NgxInterface* InterfaceStorage::CreateConnectionNGX(Device& dev) noexcept
 	{
-		if (Settings::GpuVendor != VendorGPU::Nvidia)
+		if (Settings::GfxConfig.GetDeviceCaps().Vendor != VendorGPU::Nvidia)
 			return nullptr;
 		if (ngxRefCount == 0)
 		{

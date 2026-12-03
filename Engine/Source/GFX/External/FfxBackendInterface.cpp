@@ -276,7 +276,7 @@ namespace ZE::GFX::External::FFX
 		deviceCapabilities->waveLaneCountMin = minMax.first;
 		deviceCapabilities->waveLaneCountMax = minMax.second;
 		deviceCapabilities->fp16Supported = dev.IsShaderFloat16Supported();
-		deviceCapabilities->raytracingSupported = Settings::RayTracingTier != GFX::RayTracingTier::None;
+		deviceCapabilities->raytracingSupported = Settings::GfxConfig.GetDeviceCaps().RtTier != GFX::RayTracingTier::None;
 		deviceCapabilities->deviceCoherentMemorySupported = dev.IsCoherentMemorySupported();
 		deviceCapabilities->dedicatedAllocationSupported = dev.IsDedicatedAllocSupported();
 		deviceCapabilities->bufferMarkerSupported = dev.IsBufferMarkersSupported();

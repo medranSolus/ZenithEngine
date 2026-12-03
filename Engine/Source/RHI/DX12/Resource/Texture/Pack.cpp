@@ -121,7 +121,7 @@ namespace ZE::RHI::DX12::Resource::Texture
 			}
 			else
 			{
-				srv.Format = DX::GetDXFormat(Settings::BackbufferFormat);
+				srv.Format = DX::GetDXFormat(Settings::GfxConfig.GetBackbufferFormat());
 				*mipLevels = 1;
 			}
 
@@ -235,7 +235,7 @@ namespace ZE::RHI::DX12::Resource::Texture
 			}
 			else
 			{
-				srv.Format = DX::GetDXFormat(Settings::BackbufferFormat);
+				srv.Format = DX::GetDXFormat(Settings::GfxConfig.GetBackbufferFormat());
 				*mipLevels = 1;
 			}
 

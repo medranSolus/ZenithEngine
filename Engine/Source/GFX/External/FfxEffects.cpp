@@ -901,7 +901,7 @@ namespace ZE::GFX::External::FFX
 						suffix += 'W';
 					if (hwExt && Settings::GetGfxApi() == GfxApiType::DX11)
 					{
-						switch (Settings::GpuVendor)
+						switch (Settings::GfxConfig.GetDeviceCaps().Vendor)
 						{
 						case VendorGPU::AMD:
 							suffix += 'A';

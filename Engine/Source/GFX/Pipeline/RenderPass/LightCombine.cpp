@@ -40,12 +40,12 @@ namespace ZE::GFX::Pipeline::RenderPass::LightCombine
 
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData, PixelFormat outputFormat) noexcept
 	{
-		const bool isAO = Settings::AmbientOcclusionType != AOType::None;
-		if (isAO != passData.AmbientOcclusionEnabled || Settings::IsEnabledIBL() != passData.IBLState || Settings::IsEnabledSSSR() != passData.SSRState)
+		const bool isAO = Settings::GfxConfig.IsActiveAO();
+		if (isAO != passData.AmbientOcclusionEnabled || Settings::GfxConfig.IsActiveIBL() != passData.IBLState || Settings::GfxConfig.IsActiveSSSR() != passData.SSRState)
 		{
 			passData.AmbientOcclusionEnabled = isAO;
-			passData.IBLState = Settings::IsEnabledIBL();
-			passData.SSRState = Settings::IsEnabledSSSR();
+			passData.IBLState = Settings::GfxConfig.IsActiveIBL();
+			passData.SSRState = Settings::GfxConfig.IsActiveSSSR();
 
 			Resource::PipelineStateDesc psoDesc = {};
 			ZE_CODE_RET_FAILED_EXPECT(psoDesc.SetShader(dev, psoDesc.VS, "FullscreenVS", buildData.ShaderCache));
@@ -77,8 +77,8 @@ namespace ZE::GFX::Pipeline::RenderPass::LightCombine
 		desc.AddRange({ 1, 9, 6, Resource::ShaderType::Pixel, Binding::RangeFlag::SRV | Binding::RangeFlag::BufferPack }); // IrrMap
 		desc.AppendSamplers(buildData.Samplers);
 		ZE_EXPECT_RET_FAILED(passData->BindingIndex, buildData.BindingLib.AddDataBinding(dev, desc));
-		passData->AmbientOcclusionEnabled = Settings::AmbientOcclusionType == AOType::None;
-		passData->IBLState = !Settings::IsEnabledIBL();
+		passData->AmbientOcclusionEnabled = Settings::GfxConfig.IsActiveAO();
+		passData->IBLState = !Settings::GfxConfig.IsActiveIBL();
 
 		auto operation = Update(dev, buildData, *passData, outputFormat);
 		if (!operation)
@@ -92,11 +92,11 @@ namespace ZE::GFX::Pipeline::RenderPass::LightCombine
 		Resources ids = *reinterpret_cast<Resources*>(passData.Resources.get());
 		ExecuteData& data = *static_cast<ExecuteData*>(passData.ExecData.get());
 
-		ZE_ASSERT(data.AmbientOcclusionEnabled == (Settings::AmbientOcclusionType != AOType::None),
+		ZE_ASSERT(data.AmbientOcclusionEnabled == (Settings::GfxConfig.IsActiveAO()),
 			"LightCombine pass not updated for changed ssao input settings!");
-		ZE_ASSERT(data.IBLState == Settings::IsEnabledIBL(),
+		ZE_ASSERT(data.IBLState == Settings::GfxConfig.IsActiveIBL(),
 			"LightCombine pass not updated for changed IBL settings!");
-		ZE_ASSERT(data.SSRState == Settings::IsEnabledSSSR(),
+		ZE_ASSERT(data.SSRState == Settings::GfxConfig.IsActiveSSSR(),
 			"LightCombine pass not updated for changed SSSR settings!");
 
 		ZE_DRAW_TAG_BEGIN(dev, cl, "LightCombine", Pixel(0xFF, 0xFF, 0x9F));

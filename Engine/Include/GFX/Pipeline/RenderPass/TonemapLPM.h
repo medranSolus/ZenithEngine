@@ -32,7 +32,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapLPM
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Tonemapper == TonemapperType::LPM; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::LPM; }
 
 	PassDesc GetDesc() noexcept;
 	ExpectedPassExecuteData Initialize(Device& dev, RendererPassBuildData& buildData) noexcept;

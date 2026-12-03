@@ -51,7 +51,7 @@ namespace ZE::GFX::Pipeline::RenderPass::DebugView
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledDebugView(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveDebugView(); }
 
 	PassDesc GetDesc(PixelFormat outputFormat) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData, PixelFormat outputFormat) noexcept;

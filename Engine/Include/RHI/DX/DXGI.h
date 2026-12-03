@@ -2,6 +2,7 @@
 // Headers needed for DirectX Graphics Infrastructure
 #include "GFX/Resource/Topology.h"
 #include "GFX/DisplayProperties.h"
+#include "GFX/VendorGPU.h"
 #include "Error.h"
 ZE_WARNING_PUSH
 #include <dxgi1_6.h>
@@ -39,7 +40,7 @@ namespace ZE::RHI::DX
 	Expected<ComPtr<IFactory>> CreateFactory() noexcept;
 
 	// Enumerates available GPU adapters in order of highest performant
-	ComPtr<IAdapter> CreateAdapter(ComPtr<IFactory> factory) noexcept;
+	ComPtr<IAdapter> CreateAdapter(ComPtr<IFactory> factory, GFX::VendorGPU& chosenVendor) noexcept;
 
 	// Creates swap chain for window and returns present flags
 	Expected<ComPtr<ISwapChain>> CreateSwapChain(ComPtr<IFactory> factory,

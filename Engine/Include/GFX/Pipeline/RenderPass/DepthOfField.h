@@ -36,7 +36,7 @@ namespace ZE::GFX::Pipeline::RenderPass::DepthOfField
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledDOF(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveDOF(); }
 
 	PassDesc GetDesc() noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

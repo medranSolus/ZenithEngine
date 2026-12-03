@@ -1164,12 +1164,12 @@ namespace ZE::RHI::DX12::Pipeline
 
 	void FrameBuffer::BeginRasterSparse(GFX::CommandList& cl, const RID* rtv, U8 count) const noexcept
 	{
-		ZE_ASSERT(count <= Settings::MAX_RENDER_TARGETS, "Exceeding max number of concurrently bound render targets!");
+		ZE_ASSERT(count <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Exceeding max number of concurrently bound render targets!");
 		EnterRaster();
 
-		D3D12_CPU_DESCRIPTOR_HANDLE handles[Settings::MAX_RENDER_TARGETS];
-		D3D12_VIEWPORT vieports[Settings::MAX_RENDER_TARGETS];
-		D3D12_RECT scissorRects[Settings::MAX_RENDER_TARGETS];
+		D3D12_CPU_DESCRIPTOR_HANDLE handles[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D12_VIEWPORT vieports[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D12_RECT scissorRects[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
 		U8 realCount = 0;
 		for (U8 i = 0; i < count; ++i)
 		{
@@ -1192,13 +1192,13 @@ namespace ZE::RHI::DX12::Pipeline
 
 	void FrameBuffer::BeginRasterSparse(GFX::CommandList& cl, const RID* rtv, RID dsv, U8 count) const noexcept
 	{
-		ZE_ASSERT(count <= Settings::MAX_RENDER_TARGETS, "Exceeding max number of concurrently bound render targets!");
+		ZE_ASSERT(count <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Exceeding max number of concurrently bound render targets!");
 		ZE_ASSERT(GetDSV(dsv).ptr != UINT64_MAX, "Current resource is not suitable for being depth stencil!");
 		EnterRaster();
 
-		D3D12_CPU_DESCRIPTOR_HANDLE handles[Settings::MAX_RENDER_TARGETS];
-		D3D12_VIEWPORT vieports[Settings::MAX_RENDER_TARGETS];
-		D3D12_RECT scissorRects[Settings::MAX_RENDER_TARGETS];
+		D3D12_CPU_DESCRIPTOR_HANDLE handles[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D12_VIEWPORT vieports[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
+		D3D12_RECT scissorRects[D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT];
 		U8 realCount = 0;
 		for (U8 i = 0; i < count; ++i)
 		{

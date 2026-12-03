@@ -50,7 +50,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapGT7
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Tonemapper == TonemapperType::GranTurismo7; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::GranTurismo7; }
 
 	PassDesc GetDesc(PixelFormat outputFormat) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData, PixelFormat outputFormat) noexcept;

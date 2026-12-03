@@ -28,7 +28,7 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleNIS
 		virtual ~ExecuteData() { Settings::RenderSize = Settings::DisplaySize; }
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Upscaler == UpscalerType::NIS; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentUpscaler() == UpscalerType::NIS; }
 
 	PassDesc GetDesc() noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

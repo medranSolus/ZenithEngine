@@ -35,7 +35,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapVDR
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Tonemapper == TonemapperType::FilmicVDR; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::FilmicVDR; }
 
 	PassDesc GetDesc(PixelFormat outputFormat) noexcept;
 	ExpectedPassExecuteData Initialize(Device& dev, RendererPassBuildData& buildData, PixelFormat outputFormat) noexcept;

@@ -166,7 +166,7 @@ namespace ZE::GFX::Primitive
 		}
 		case sizeof(U16):
 		{
-			if (!Settings::IsEnabledU8IndexBuffers() || vertices.size() >= UINT8_MAX)
+			if (!Settings::GfxConfig.GetDeviceCaps().Support.IndexBufferU8 || vertices.size() >= UINT8_MAX)
 			{
 				resultingOptions |= Resource::MeshOption::IndexFormat16bit;
 				return GetPackedMesh<V, I, sizeof(U16)>(vertices, indices);
@@ -175,7 +175,7 @@ namespace ZE::GFX::Primitive
 		}
 		case sizeof(U8):
 		{
-			if (Settings::IsEnabledU8IndexBuffers())
+			if (Settings::GfxConfig.GetDeviceCaps().Support.IndexBufferU8)
 			{
 				resultingOptions |= Resource::MeshOption::IndexFormat8bit;
 				return GetPackedMesh<V, I, sizeof(U8)>(vertices, indices);

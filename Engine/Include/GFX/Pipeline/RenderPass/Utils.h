@@ -44,7 +44,7 @@ namespace ZE::GFX::Pipeline::RenderPass::Utils
 			// Mark entity as visible
 			if (frustum.Intersects(box)
 #if !_ZE_MODE_RELEASE
-				|| Settings::IsEnabledNoCulling()
+				|| !Settings::GfxConfig.IsActiveCulling()
 #endif
 				)
 			{

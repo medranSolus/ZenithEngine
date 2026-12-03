@@ -51,7 +51,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapCollection
 
 	bool Evaluate() noexcept
 	{
-		switch (Settings::Tonemapper)
+		switch (Settings::GfxConfig.GetCurrentTonemapper())
 		{
 		case TonemapperType::None:
 		case TonemapperType::Exposure:
@@ -80,9 +80,9 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapCollection
 
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData, PixelFormat outputFormat) noexcept
 	{
-		if (passData.CurrentTonemapper != Settings::Tonemapper)
+		if (passData.CurrentTonemapper != Settings::GfxConfig.GetCurrentTonemapper())
 		{
-			passData.CurrentTonemapper = Settings::Tonemapper;
+			passData.CurrentTonemapper = Settings::GfxConfig.GetCurrentTonemapper();
 
 			Resource::PipelineStateDesc psoDesc = {};
 			ZE_CODE_RET_FAILED_EXPECT(psoDesc.SetShader(dev, psoDesc.VS, "FullscreenVS", buildData.ShaderCache));

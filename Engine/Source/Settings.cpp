@@ -26,29 +26,29 @@ namespace ZE
 		heapSizes = params.HeapSizes;
 
 #if !_ZE_MODE_RELEASE
-		flags[Flags::AttachPIX] = params.Flags & SettingsInitFlag::AllowPIXAttach;
-		flags[Flags::CopySourceGPUData] = params.Flags & SettingsInitFlag::AlwaysCopySourceGPUData;
-		flags[Flags::NoCulling] = params.Flags & SettingsInitFlag::DisableCulling;
-		flags[Flags::ImGui] = true;
-		flags[Flags::SplitRenderSubmissions] = params.Flags & SettingsInitFlag::SplitRenderSubmissions;
+		GfxConfig.SetPIX(params.Flags & SettingsInitFlag::AllowPIXAttach);
+		GfxConfig.SetCopySourceDataGPU(params.Flags & SettingsInitFlag::AlwaysCopySourceGPUData);
+		GfxConfig.SetCulling((params.Flags & SettingsInitFlag::DisableCulling) == 0);
+		GfxConfig.SetImGui(true);
+		GfxConfig.SetSplitRenderSubmissions(params.Flags & SettingsInitFlag::SplitRenderSubmissions);
 #endif
 #if _ZE_DEBUG_GFX_API
-		flags[Flags::GPUValidation] = params.Flags & SettingsInitFlag::EnableGPUValidation;
+		GfxConfig.SetGBV(params.Flags & SettingsInitFlag::EnableGPUValidation);
 #endif
 #if _ZE_GFX_MARKERS
-		flags[Flags::GfxTags] = true;
+		GfxConfig.SetGpuTags(true);
 #endif
-		flags[Flags::EnabledDOF] = params.Flags & SettingsInitFlag::EnableDOF;
-		flags[Flags::EnabledSSSR] = params.Flags & SettingsInitFlag::EnableSSSR;
-		flags[Flags::AsyncAO] = params.Flags & SettingsInitFlag::AsyncAO;
-		flags[Flags::IBL] = params.Flags & SettingsInitFlag::EnableIBL;
+		GfxConfig.SetDOF(params.Flags & SettingsInitFlag::EnableDOF);
+		GfxConfig.SetSSSR(params.Flags & SettingsInitFlag::EnableSSSR);
+		GfxConfig.SetAsyncAO(params.Flags & SettingsInitFlag::AsyncAO);
+		GfxConfig.SetIBL(params.Flags & SettingsInitFlag::EnableIBL);
+		GfxConfig.SetAO(params.AmbientOcclusion);
+		GfxConfig.SetUpscaler(params.Upscaler);
+		GfxConfig.SetTonemapper(params.Tonemapper);
 
 		backbufferCount = params.BackbufferCount;
 		applicationName = params.AppName ? params.AppName : ENGINE_NAME;
 		applicationVersion = params.AppVersion;
-		Upscaler = params.Upscaler;
-		AmbientOcclusionType = params.AmbientOcclusion;
-		Tonemapper = params.Tonemapper;
 		threadPool.Init(params.StaticThreadsCount, params.CustomThreadPoolThreadsCount);
 
 		JobSteal::RegisterThreadPool(&threadPool);
@@ -62,11 +62,7 @@ namespace ZE
 		JobSteal::RegisterThreadPool(nullptr);
 		threadPool.Stop();
 
-		GpuVendor = GFX::VendorGPU::Unknown;
-		RayTracingTier = GFX::RayTracingTier::None;
-		Upscaler = GFX::UpscalerType::None;
-		AmbientOcclusionType = GFX::AOType::None;
-		Tonemapper = GFX::TonemapperType::Exposure;
+		GfxConfig = {};
 		DisplaySize = { 0, 0 };
 		RenderSize = { 0, 0 };
 		MaxRenderDistance = 10000.0f;
@@ -76,7 +72,6 @@ namespace ZE
 		applicationVersion = 0;
 		gfxApi = GfxApiType::None;
 		audioApi = AudioApiType::None;
-		flags = 0;
 		frameIndex = UINT64_MAX;
 		backbufferCount = 0;
 #if _ZE_MODE_DEBUG

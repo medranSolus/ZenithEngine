@@ -685,7 +685,7 @@ Status App::MakeFrame() noexcept
 	ZE_PERF_GUARD("Frame rendering");
 	if (demoWindow)
 		ImGui::ShowDemoWindow();
-	if (Settings::IsEnabledImGui())
+	if (Settings::GfxConfig.IsActiveImGui())
 	{
 		ZE_PERF_GUARD("GUI");
 		ZE_CODE_RET_FAILED(ShowOptionsWindow());

@@ -22,7 +22,7 @@ namespace ZE::GFX::Pipeline::RenderPass::DearImGui
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledImGui(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveImGui(); }
 
 	PassDesc GetDesc(PixelFormat formatUI, PixelFormat formatRT) noexcept;
 	ExpectedPassExecuteData Initialize(Device& dev, RendererPassBuildData& buildData, PixelFormat formatUI, PixelFormat formatRT) noexcept;

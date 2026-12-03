@@ -32,7 +32,7 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleFSR3
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Upscaler == UpscalerType::Fsr3; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentUpscaler() == UpscalerType::Fsr3; }
 
 	PassDesc GetDesc() noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

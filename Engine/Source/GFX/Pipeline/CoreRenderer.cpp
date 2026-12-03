@@ -72,7 +72,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		settingsData.RenderSize = Settings::RenderSize;
 
 		settingsData.AmbientLight = { 0.001f, 0.001f, 0.002f };
-		settingsData.ReactiveMaskClamp = GetReactiveMaskClamp(Settings::Upscaler);
+		settingsData.ReactiveMaskClamp = GetReactiveMaskClamp(Settings::GfxConfig.GetCurrentUpscaler());
 
 		settingsData.BlurWidth = outlineBuffSize.X;
 		settingsData.BlurHeight = outlineBuffSize.Y;
@@ -82,7 +82,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		settingsData.ShadowMapSize = Utils::SafeCast<float>(params.ShadowMapSize);
 		settingsData.ShadowBias = Utils::SafeCast<float>(params.ShadowBias) / settingsData.ShadowMapSize;
 		settingsData.ShadowNormalOffset = params.ShadowNormalOffset;
-		settingsData.MipBias = CalculateMipBias(Settings::RenderSize.X, Settings::DisplaySize.X, Settings::Upscaler);
+		settingsData.MipBias = CalculateMipBias(Settings::RenderSize.X, Settings::DisplaySize.X, Settings::GfxConfig.GetCurrentUpscaler());
 
 		SetupBlurKernel(settingsData);
 	}
@@ -158,7 +158,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		graphDesc.AddResource("upscaledScene",
 			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), PixelFormat::R16G16B16A16_Float, "Upscaled scene"));
 		graphDesc.AddResource("tonemapedScene",
-			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), Utils::RemoveSRGB(Settings::BackbufferFormat), "Tonemapped scene"));
+			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), Utils::RemoveSRGB(Settings::GfxConfig.GetBackbufferFormat()), "Tonemapped scene"));
 
 		// Outline related resources
 		graphDesc.AddResource("outlineDepth",
@@ -228,7 +228,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			clearInfo.Info[0].ClearValue.Color = ColorF4(0.0f, 0.0f, 0.0f, 0.0f);
 
 			RenderNode node("reactiveClear", "", RenderPass::ClearBuffer<1 ZE_CLEAR_BUFFER_MARKER_SET>::GetDesc(Base(CorePassType::ReactiveMaskClear),
-				clearInfo, []() noexcept { return IsReactiveRequired(Settings::Upscaler); }), PassExecutionType::Producer);
+				clearInfo, []() noexcept { return IsReactiveRequired(Settings::GfxConfig.GetCurrentUpscaler()); }), PassExecutionType::Producer);
 			node.AddOutput("GB_R", TextureLayout::RenderTarget, "gbuffReactive");
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
@@ -258,7 +258,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			copyInfo.Info[1].Method = RenderPass::CopyMethod::FullResource;
 
 			RenderNode node("lambertianComputeCopy", "", RenderPass::CopyBuffer<2 ZE_COPY_BUFFER_MARKER_SET>::GetDesc(Base(CorePassType::LambertianComputeCopy),
-				copyInfo, []() noexcept { return Settings::IsEnabledAsyncAO(); }), PassExecutionType::Processor);
+				copyInfo, []() noexcept { return Settings::GfxConfig.IsActiveAsyncAO(); }), PassExecutionType::Processor);
 			node.AddInput("lambertian.DS", TextureLayout::CopySource);
 			node.AddInput("lambertian.GB_N", TextureLayout::CopySource);
 			node.AddOutput("DS", TextureLayout::CopyDest, "gbuffDepthCompute", "gbuffDepth");
@@ -328,7 +328,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("ssao", "xegtao", RenderPass::XeGTAO::GetDesc(), PassExecutionType::Producer, Settings::IsEnabledAsyncAO());
+			RenderNode node("ssao", "xegtao", RenderPass::XeGTAO::GetDesc(), PassExecutionType::Producer, Settings::GfxConfig.IsActiveAsyncAO());
 			node.AddInput("lambertianComputeCopy.DS", TextureLayout::ShaderResource);
 			node.AddInput("lambertianComputeCopy.GB_N", TextureLayout::ShaderResource);
 			node.AddInnerBuffer(TextureLayout::UnorderedAccess,
@@ -343,7 +343,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("ssao", "cacao", RenderPass::CACAO::GetDesc(), PassExecutionType::Producer, Settings::IsEnabledAsyncAO());
+			RenderNode node("ssao", "cacao", RenderPass::CACAO::GetDesc(), PassExecutionType::Producer, Settings::GfxConfig.IsActiveAsyncAO());
 			node.AddInput("lambertianComputeCopy.DS", TextureLayout::ShaderResource);
 			node.AddInput("lambertianComputeCopy.GB_N", TextureLayout::ShaderResource);
 			node.AddOutput("SB", TextureLayout::UnorderedAccess, "ssao");
@@ -560,21 +560,21 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "agx", RenderPass::TonemapAgX::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "agx", RenderPass::TonemapAgX::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "collection", RenderPass::TonemapCollection::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "collection", RenderPass::TonemapCollection::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "gt7", RenderPass::TonemapGT7::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "gt7", RenderPass::TonemapGT7::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetInitDataGpuUploadRequired();
@@ -590,21 +590,21 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "reinhard", RenderPass::TonemapReinhard::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "reinhard", RenderPass::TonemapReinhard::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "reinhardX", RenderPass::TonemapReinhardX::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "reinhardX", RenderPass::TonemapReinhardX::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "vdr", RenderPass::TonemapVDR::GetDesc(Settings::BackbufferFormat), PassExecutionType::Processor);
+			RenderNode node("tonemap", "vdr", RenderPass::TonemapVDR::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
@@ -623,7 +623,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 #if !_ZE_MODE_RELEASE
 		{
-			RenderNode node("debugView", "", RenderPass::DebugView::GetDesc(Settings::BackbufferFormat), PassExecutionType::StaticProcessor);
+			RenderNode node("debugView", "", RenderPass::DebugView::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::StaticProcessor);
 			node.AddInput("lambertian.DS", TextureLayout::ShaderResource, false);
 			node.AddInput("lambertian.GB_N", TextureLayout::ShaderResource, false);
 			node.AddInput("lambertian.GB_ALB", TextureLayout::ShaderResource, false);
@@ -643,7 +643,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 #endif
 		{
-			RenderNode node("imgui", "", RenderPass::DearImGui::GetDesc(PixelFormat::R8G8B8A8_UNorm, Settings::BackbufferFormat), PassExecutionType::StaticProcessor);
+			RenderNode node("imgui", "", RenderPass::DearImGui::GetDesc(PixelFormat::R8G8B8A8_UNorm, Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::StaticProcessor);
 			node.AddInput(_ZE_MODE_RELEASE ? "tonemapSceneCopy.RT" : "debugView.RT", TextureLayout::RenderTarget);
 			node.AddInnerBuffer(TextureLayout::RenderTarget,
 				GENERIC_TEX2D_DESC(FrameResourceFlag::SyncDisplaySize | FrameResourceFlag::ForceSRV, PixelFormat::R8G8B8A8_UNorm, "ImGui UI buffer"));

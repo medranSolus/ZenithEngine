@@ -203,7 +203,7 @@ namespace ZE::RHI::DX12::Pipeline
 	void FrameBuffer::BeginRaster(GFX::CommandList& cl, const RID* rtv, bool adjacent) const noexcept
 	{
 		static_assert(RTVCount > 1, "For performance reasons FrameBuffer::BeginRaster() should be only used for multiple render targets!");
-		static_assert(RTVCount <= Settings::MAX_RENDER_TARGETS, "Exceeding max number of concurrently bound render targets!");
+		static_assert(RTVCount <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Exceeding max number of concurrently bound render targets!");
 		EnterRaster();
 
 		D3D12_CPU_DESCRIPTOR_HANDLE handles[RTVCount];
@@ -225,7 +225,7 @@ namespace ZE::RHI::DX12::Pipeline
 	void FrameBuffer::BeginRaster(GFX::CommandList& cl, const RID* rtv, RID dsv, bool adjacent) const noexcept
 	{
 		static_assert(RTVCount > 1, "For performance reasons FrameBuffer::BeginRaster() should be only used for multiple render targets!");
-		static_assert(RTVCount <= Settings::MAX_RENDER_TARGETS, "Exceeding max number of concurrently bound render targets!");
+		static_assert(RTVCount <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Exceeding max number of concurrently bound render targets!");
 		ZE_ASSERT(GetDSV(dsv).ptr != UINT64_MAX, "Current resource is not suitable for being depth stencil!");
 		EnterRaster();
 

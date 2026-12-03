@@ -27,7 +27,7 @@ namespace ZE::GFX::Pipeline::RenderPass::HBAO
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::AmbientOcclusionType == AOType::HBAO; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentAO() == AOType::HBAO; }
 
 	PassDesc GetDesc(PixelFormat internalNormalsFormat) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

@@ -44,7 +44,7 @@ namespace ZE::GFX::Pipeline::RenderPass::LoadLightmapsSpecular
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledSSSR() || Settings::IsEnabledIBL(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveSSSR() || Settings::GfxConfig.IsActiveIBL(); }
 
 	PassDesc GetDesc(const std::string& brdfLutSource, const Data::CubemapSource& envMapSource) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

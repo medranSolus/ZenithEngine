@@ -29,7 +29,6 @@ namespace ZE::GFX
 	void CalculateJitter(Device& dev, U32& phaseIndex, float& jitterX, float& jitterY,
 		UInt2 renderSize, UInt2 displaySize, UpscalerType upscaling) noexcept;
 	float CalculateMipBias(U32 renderWidth, U32 targetWidth, UpscalerType upscaling) noexcept;
-	bool IsUpscalerSupported(Device& dev, UpscalerType type) noexcept;
 
 #pragma region Functions
 	constexpr float GetReactiveMaskClamp(UpscalerType upscaling) noexcept

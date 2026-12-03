@@ -36,7 +36,7 @@ namespace ZE::GFX::Pipeline::RenderPass::XeGTAO
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::AmbientOcclusionType == AOType::XeGTAO; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentAO() == AOType::XeGTAO; }
 
 	void UpdateQualityInfo(ExecuteData& passData) noexcept;
 	PassDesc GetDesc() noexcept;

@@ -4,10 +4,10 @@
 #include "Data/Transform.h"
 
 #if _ZE_MODE_DEBUG || _ZE_MODE_DEV
-#define ZE_SPLIT_SUBMISSIONS_DISABLED() if (!Settings::IsEnabledSplitRenderSubmissions())
-#define ZE_SPLIT_SUBMISSIONS_BEGIN(list) do { if (Settings::IsEnabledSplitRenderSubmissions()) { ZE_LOG_RET_FAILED(list.Open(dev), "Failed to open split submission command list!"); } } while (false)
+#define ZE_SPLIT_SUBMISSIONS_DISABLED() if (!Settings::GfxConfig.IsActiveSplitRenderSubmissions())
+#define ZE_SPLIT_SUBMISSIONS_BEGIN(list) do { if (Settings::GfxConfig.IsActiveSplitRenderSubmissions()) { ZE_LOG_RET_FAILED(list.Open(dev), "Failed to open split submission command list!"); } } while (false)
 #define ZE_SPLIT_SUBMISSIONS_END(list, async) do { \
-	if (Settings::IsEnabledSplitRenderSubmissions()) \
+	if (Settings::GfxConfig.IsActiveSplitRenderSubmissions()) \
 	{ \
 		ZE_LOG_RET_FAILED(list.Close(dev), "Failed to close split submission command list!"); \
 		async ? dev.ExecuteCompute(list) : dev.ExecuteMain(list); \
@@ -208,7 +208,7 @@ namespace ZE::GFX::Pipeline
 		if (Settings::ApplyJitter())
 		{
 			CalculateJitter(dev, execData.GraphData.JitterIndex, currentCamera.Projection.JitterX,
-				currentCamera.Projection.JitterY, Settings::RenderSize, Settings::DisplaySize, Settings::Upscaler);
+				currentCamera.Projection.JitterY, Settings::RenderSize, Settings::DisplaySize, Settings::GfxConfig.GetCurrentUpscaler());
 			execData.DynamicData.JitterPrev = execData.DynamicData.JitterCurrent;
 			execData.DynamicData.JitterCurrent = { currentCamera.Projection.JitterX, currentCamera.Projection.JitterY };
 		}

@@ -48,7 +48,9 @@ namespace ZE
 		// GFX::Pipeline::IsBackbufferSRVInRenderGraph<GFX::Pipeline::RendererPBR>::VALUE);
 		ZE_EXPECT_RET_FAILED_CODE(graphics, GFX::Graphics::Create(window, params.GraphicsDescriptorPoolSize, true));
 		GFX::Device& dev = graphics.GetDevice();
-		Settings::RenderSize = GFX::CalculateRenderSize(dev, Settings::DisplaySize, Settings::Upscaler, UINT32_MAX);
+		Settings::GfxConfig.ResetDevice(dev);
+		Settings::GfxConfig.UpdateMonitor(dev.GetDisplayProperties(window));
+		Settings::RenderSize = GFX::CalculateRenderSize(dev, Settings::DisplaySize, Settings::GfxConfig.GetCurrentUpscaler(), UINT32_MAX);
 
 		ZE_EXPECT_RET_FAILED_CODE(assets, Data::AssetsStreamer::Create(dev, params.VertexLayout));
 		ZE_EXPECT_RET_FAILED_CODE(audioDev, SFX::Device::Create());
@@ -163,7 +165,7 @@ namespace ZE
 
 	Status Engine::ShowRenderGraphDebugUI() noexcept
 	{
-		if (Settings::IsEnabledImGui())
+		if (Settings::GfxConfig.IsActiveImGui())
 		{
 			if (ImGui::BeginChild("##render_graph_settings"))
 			{
@@ -224,7 +226,7 @@ namespace ZE
 #ifdef USE_PIX
 					if (Settings::GetGfxApi() == GfxApiType::DX12)
 					{
-						ImGui::BeginDisabled(!Settings::IsEnabledPIXAttaching());
+						ImGui::BeginDisabled(!Settings::GfxConfig.IsActivePIX());
 						if (ImGui::Button("PIX capture"))
 							flags[Flags::PixCapture] = true;
 						if (ImGui::IsItemHovered())
@@ -238,30 +240,33 @@ namespace ZE
 				if (ImGui::CollapsingHeader("Effects"))
 				{
 					constexpr std::array<const char*, 4> AO_LEVELS = { "No AO", "XeGTAO", "CACAO", "HBAO+" };
-					if (ImGui::BeginCombo("Ambient Occlusion", AO_LEVELS.at(static_cast<U8>(Settings::AmbientOcclusionType))))
+					if (ImGui::BeginCombo("Ambient Occlusion", AO_LEVELS.at(static_cast<U8>(Settings::GfxConfig.GetCurrentAO()))))
 					{
 						for (GFX::AOType i = GFX::AOType::None; const char* level : AO_LEVELS)
 						{
-							const bool selected = i == Settings::AmbientOcclusionType;
+							if (Settings::GfxConfig.IsAOTypeSupported(i))
+							{
+								const bool selected = i == Settings::GfxConfig.GetCurrentAO();
 							if (ImGui::Selectable(level, selected))
-								Settings::AmbientOcclusionType = i;
+									Settings::GfxConfig.SetAO(i);
 							if (selected)
 								ImGui::SetItemDefaultFocus();
+							}
 							i = static_cast<GFX::AOType>(static_cast<U8>(i) + 1);
 						}
 						ImGui::EndCombo();
 					}
 
 					constexpr std::array<const char*, 8> UPSCALE_LEVELS = { "None", "FSR 1", "FSR 2", "FSR 3", "Ffx Api FSR", "XeSS", "NIS", "DLSS" };
-					if (ImGui::BeginCombo("Upscaling", UPSCALE_LEVELS.at(static_cast<U8>(Settings::Upscaler))))
+					if (ImGui::BeginCombo("Upscaling", UPSCALE_LEVELS.at(static_cast<U8>(Settings::GfxConfig.GetCurrentUpscaler()))))
 					{
 						for (GFX::UpscalerType i = GFX::UpscalerType::None; const char* level : UPSCALE_LEVELS)
 						{
-							if (GFX::IsUpscalerSupported(graphics.GetDevice(), i))
+							if (Settings::GfxConfig.IsUpscalerTypeSupported(i))
 							{
-								const bool selected = i == Settings::Upscaler;
+								const bool selected = i == Settings::GfxConfig.GetCurrentUpscaler();
 								if (ImGui::Selectable(level, selected))
-									Settings::Upscaler = i;
+									Settings::GfxConfig.SetUpscaler(i);
 								if (selected)
 									ImGui::SetItemDefaultFocus();
 							}
@@ -277,13 +282,13 @@ namespace ZE
 						"Filmic (Hable's)", "Filmic (AMD's VDR)", "ACES", "ACES (Nautilus)", "AgX", "Khronos PBR Neutral",
 						"Gran Turismo 7", "LPM"
 					};
-					if (ImGui::BeginCombo("Tonemapper", TONEMAP_LEVELS.at(static_cast<U8>(Settings::Tonemapper))))
+					if (ImGui::BeginCombo("Tonemapper", TONEMAP_LEVELS.at(static_cast<U8>(Settings::GfxConfig.GetCurrentTonemapper()))))
 					{
 						for (GFX::TonemapperType i = GFX::TonemapperType::None; const char* level : TONEMAP_LEVELS)
 						{
-							const bool selected = i == Settings::Tonemapper;
+							const bool selected = i == Settings::GfxConfig.GetCurrentTonemapper();
 							if (ImGui::Selectable(level, selected))
-								Settings::Tonemapper = i;
+								Settings::GfxConfig.SetTonemapper(i);
 							if (selected)
 								ImGui::SetItemDefaultFocus();
 							i = static_cast<GFX::TonemapperType>(static_cast<U8>(i) + 1);
@@ -293,22 +298,24 @@ namespace ZE
 
 					ImGui::Columns(2, "##effects_box", false);
 					{
-					ImGui::BeginDisabled(!Settings::IsSupportedSSSR());
-					bool sssr = Settings::IsEnabledSSSR();
+						ImGui::BeginDisabled(!Settings::GfxConfig.GetDeviceCaps().Support.SSSR);
+						bool sssr = Settings::GfxConfig.IsActiveSSSR();
 					ImGui::Checkbox("SSSR##enable", &sssr);
-					Settings::SetSSSR(sssr);
+						Settings::GfxConfig.SetSSSR(sssr);
 					ImGui::EndDisabled();
 #if !_ZE_MODE_RELEASE
-					bool debugView = Settings::IsEnabledDebugView();
+						bool debugView = Settings::GfxConfig.IsActiveDebugView();
 					ImGui::Checkbox("Debug view##enable", &debugView);
-					Settings::SetDebugView(debugView);
+						Settings::GfxConfig.SetDebugView(debugView);
 #endif
 					}
 					ImGui::NextColumn();
 					{
-						bool dof = Settings::IsEnabledDOF();
+						ImGui::BeginDisabled(!Settings::GfxConfig.GetDeviceCaps().Support.DOF);
+						bool dof = Settings::GfxConfig.IsActiveDOF();
 						ImGui::Checkbox("Depth of Field##enable", &dof);
-						Settings::SetDOF(dof);
+						Settings::GfxConfig.SetDOF(dof);
+						ImGui::EndDisabled();
 					}
 					ImGui::Columns(1);
 					ImGui::NewLine();
@@ -363,7 +370,7 @@ namespace ZE
 		if (frameTime > maxFrameTime)
 			frameTime = maxFrameTime;
 
-		if (Settings::IsEnabledImGui())
+		if (Settings::GfxConfig.IsActiveImGui())
 		{
 			imgui.StartFrame(window);
 			ZE_CODE_RET_FAILED_EXPECT(assets.ShowWindow(graphics.GetDevice()));
@@ -381,20 +388,20 @@ namespace ZE
 
 		if (window.IsMonitorChanged())
 		{
-			dev.OnMonitorChanged(window);
+			Settings::GfxConfig.UpdateMonitor(dev.GetDisplayProperties(window));
 			window.ProcessMonitorChange();
 		}
 
-		if (Settings::IsEnabledImGui())
+		if (Settings::GfxConfig.IsActiveImGui())
 			imgui.EndFrame();
 		ZE_CODE_RET_FAILED(graphics.WaitForFrame());
 
 		// Need to create proper ImGui context in render graph rebuild before it will be possible to run it
 		bool imguiDryRun = false;
-		if (flags[Flags::SwitchImGui] && !Settings::IsEnabledImGui())
+		if (flags[Flags::SwitchImGui] && !Settings::GfxConfig.IsActiveImGui())
 		{
 			flags[Flags::SwitchImGui] = false;
-			Settings::SetImGui(true);
+			Settings::GfxConfig.SetImGui(true);
 			imguiDryRun = true;
 		}
 		// Update of render graph and it's data
@@ -443,10 +450,10 @@ namespace ZE
 
 		ZE_CODE_RET_FAILED(renderGraph.Execute(graphics));
 
-		if (flags[Flags::SwitchImGui] && Settings::IsEnabledImGui())
+		if (flags[Flags::SwitchImGui] && Settings::GfxConfig.IsActiveImGui())
 		{
 			flags[Flags::SwitchImGui] = false;
-			Settings::SetImGui(false);
+			Settings::GfxConfig.SetImGui(false);
 		}
 
 		// Move all current transforms to previous state

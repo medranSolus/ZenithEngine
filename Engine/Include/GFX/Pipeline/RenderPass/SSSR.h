@@ -39,7 +39,7 @@ namespace ZE::GFX::Pipeline::RenderPass::SSSR
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledSSSR(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveSSSR(); }
 
 	PassDesc GetDesc() noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

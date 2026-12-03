@@ -21,7 +21,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapAgX
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Tonemapper == TonemapperType::AgX; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::AgX; }
 
 	PassDesc GetDesc(PixelFormat outputFormat) noexcept;
 	ExpectedPassExecuteData Initialize(Device& dev, RendererPassBuildData& buildData, PixelFormat outputFormat) noexcept;

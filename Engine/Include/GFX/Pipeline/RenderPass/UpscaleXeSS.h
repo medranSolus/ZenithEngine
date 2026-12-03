@@ -28,7 +28,7 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleXeSS
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Upscaler == UpscalerType::XeSS; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentUpscaler() == UpscalerType::XeSS; }
 
 	Expected<UInt2> AliasableMemoryQuery(Device& dev, const FrameResourceDesc& desc) noexcept;
 	PassDesc GetDesc() noexcept;

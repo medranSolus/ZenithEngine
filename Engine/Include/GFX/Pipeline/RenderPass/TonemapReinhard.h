@@ -22,7 +22,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapReinhard
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Tonemapper == TonemapperType::Reinhard || Settings::Tonemapper == TonemapperType::ReinhardLuma || Settings::Tonemapper == TonemapperType::ReinhardLumaJodie; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::Reinhard || Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::ReinhardLuma || Settings::GfxConfig.GetCurrentTonemapper() == TonemapperType::ReinhardLumaJodie; }
 
 	PassDesc GetDesc(PixelFormat outputFormat) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData, PixelFormat outputFormat) noexcept;

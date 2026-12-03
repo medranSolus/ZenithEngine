@@ -35,7 +35,7 @@ namespace ZE::GFX::Pipeline::RenderPass::LoadLightmapsDiffuse
 		virtual ~ExecuteData() = default;
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::IsEnabledIBL(); }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.IsActiveIBL(); }
 
 	PassDesc GetDesc(const Data::CubemapSource& irrMapSource) noexcept;
 	Expected<UpdateOperation> Update(Device& dev, RendererPassBuildData& buildData, ExecuteData& passData) noexcept;

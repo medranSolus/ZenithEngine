@@ -68,7 +68,7 @@ namespace ZE::GFX::Pipeline::RenderPass::TonemapLPM
 		dispatchDesc.colorSpace = data.ColorSpace;
 		dispatchDesc.displayMode = data.DisplayMode;
 
-		const DisplayProperties& displayProps = dev.GetDisplayProperties();
+		const DisplayProperties& displayProps = Settings::GfxConfig.GetDisplayProps();
 		dispatchDesc.displayRedPrimary[0] = displayProps.RedPrimary.x;
 		dispatchDesc.displayRedPrimary[1] = displayProps.RedPrimary.y;
 		dispatchDesc.displayGreenPrimary[0] = displayProps.GreenPrimary.x;

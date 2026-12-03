@@ -46,7 +46,7 @@ namespace ZE::GFX::Pipeline::RenderPass::DearImGui
 
 	Expected<bool> Execute(Device& dev, CommandList& cl, RendererPassExecuteData& renderData, PassData& passData) noexcept
 	{
-		if (Settings::IsEnabledImGui())
+		if (Settings::GfxConfig.IsActiveImGui())
 		{
 			ZE_PERF_GUARD("ImGui");
 			Resources ids = *reinterpret_cast<Resources*>(passData.Resources.get());

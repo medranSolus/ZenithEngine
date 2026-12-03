@@ -19,7 +19,7 @@ namespace ZE::RHI::DX11
 		ZE_DX_RET_FAILED_EXPECT(swapChain.swapChain->GetBuffer(0, IID_PPV_ARGS(&swapChain.backBuffer)));
 
 		D3D11_RENDER_TARGET_VIEW_DESC1 rtvDesc = {};
-		rtvDesc.Format = DX::GetDXFormat(Settings::BackbufferFormat);
+		rtvDesc.Format = DX::GetDXFormat(Settings::GfxConfig.GetBackbufferFormat());
 		rtvDesc.ViewDimension = D3D11_RTV_DIMENSION_TEXTURE2D;
 		rtvDesc.Texture2D.MipSlice = 0;
 		rtvDesc.Texture2D.PlaneSlice = 0;

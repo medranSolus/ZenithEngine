@@ -21,8 +21,6 @@ namespace ZE::RHI::DX12
 {
 	class Device final
 	{
-		static_assert(Settings::MAX_RENDER_TARGETS <= D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT, "Incorrect number of max render targets for pass!");
-
 		static constexpr U16 COPY_LIST_GROW_SIZE = 5;
 		static constexpr D3D_FEATURE_LEVEL MINIMAL_D3D_LEVEL = D3D_FEATURE_LEVEL_12_1;
 		static constexpr U64 BLOCK_DESCRIPTOR_ALLOC_CAPACITY = 1000;
@@ -78,8 +76,8 @@ namespace ZE::RHI::DX12
 #if !_ZE_MODE_RELEASE
 		HMODULE pixCapturer = nullptr;
 #endif
+		GFX::VendorGPU vendor = GFX::VendorGPU::Unknown;
 		std::bitset<1> flags = 0;
-		GFX::DisplayProperties displayProps = {};
 
 		static Status WaitCPU(IFence* fence, U64 val) noexcept;
 		static Status WaitGPU(IFence* fence, ICommandQueue* queue, U64 val) noexcept;
@@ -109,7 +107,7 @@ namespace ZE::RHI::DX12
 		constexpr bool IsHwExtensionPresent() const noexcept;
 
 		void* GetHandle() const noexcept { return GetDevice(); }
-		const GFX::DisplayProperties* GetDisplayProperties() const noexcept { return &displayProps; }
+		GFX::DisplayProperties GetDisplayProperties(const Window::MainWindow& window) const noexcept { return DX::GetDisplayProperties(window.GetHandle()); }
 
 		U64 GetMainFence() const noexcept { return mainFenceVal; }
 		U64 GetComputeFence() const noexcept { return computeFenceVal; }
@@ -143,8 +141,7 @@ namespace ZE::RHI::DX12
 		void TagEndCompute() const noexcept { PIXEndEvent(computeQueue.Get()); }
 		void TagEndCopy() const noexcept { PIXEndEvent(copyQueue.Get()); }
 #endif
-
-		void OnMonitorChanged(const Window::MainWindow& window) noexcept { displayProps = DX::GetDisplayProperties(window.GetHandle()); }
+		GFX::DeviceCaps GetCapabilities() const noexcept;
 
 		GFX::ShaderModel GetMaxShaderModel() const noexcept;
 		std::pair<U32, U32> GetWaveLaneCountRange() const noexcept;
@@ -176,8 +173,8 @@ namespace ZE::RHI::DX12
 		ICommandQueue* GetQueueCompute() const noexcept { return computeQueue.Get(); }
 		ICommandQueue* GetQueueCopy() const noexcept { return copyQueue.Get(); }
 		IDescriptorHeap* GetDescHeap() const noexcept { return descriptorGpuAllocator.GetMemory(nullptr).Heap.Get(); }
-		AGSContext* GetAGSContext() const noexcept { return Settings::GpuVendor == GFX::VendorGPU::AMD ? gpuCtx.AMD : nullptr; }
-		INTCExtensionContext* GetINTCContext() const noexcept { return Settings::GpuVendor == GFX::VendorGPU::Intel ? gpuCtx.Intel : nullptr; }
+		AGSContext* GetAGSContext() const noexcept { return vendor == GFX::VendorGPU::AMD ? gpuCtx.AMD : nullptr; }
+		INTCExtensionContext* GetINTCContext() const noexcept { return vendor == GFX::VendorGPU::Intel ? gpuCtx.Intel : nullptr; }
 
 		void FreeBuffer(ResourceInfo& info) noexcept { allocator.RemoveBuffer(info); }
 		void FreeDynamicBuffer(ResourceInfo& info) noexcept { allocator.RemoveDynamicBuffer(info); }
@@ -199,7 +196,7 @@ namespace ZE::RHI::DX12
 #pragma region Functions
 	constexpr bool Device::IsHwExtensionPresent() const noexcept
 	{
-		switch (Settings::GpuVendor)
+		switch (vendor)
 		{
 		case GFX::VendorGPU::Intel:
 			return gpuCtx.Intel;

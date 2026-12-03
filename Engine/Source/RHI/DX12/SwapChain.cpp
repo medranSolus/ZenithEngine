@@ -31,7 +31,7 @@ namespace ZE::RHI::DX12
 		}
 
 		D3D12_RENDER_TARGET_VIEW_DESC rtvDesc = {};
-		rtvDesc.Format = DX::GetDXFormat(Settings::BackbufferFormat);
+		rtvDesc.Format = DX::GetDXFormat(Settings::GfxConfig.GetBackbufferFormat());
 		rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
 		rtvDesc.Texture2D.MipSlice = 0;
 		rtvDesc.Texture2D.PlaneSlice = 0;

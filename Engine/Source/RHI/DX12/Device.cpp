@@ -90,8 +90,8 @@ namespace ZE::RHI::DX12
 #if !_ZE_MODE_RELEASE
 		pixCapturer = std::exchange(dev.pixCapturer, nullptr);
 #endif
+		vendor = dev.vendor;
 		flags = dev.flags;
-		displayProps = std::move(dev.displayProps);
 	}
 
 	Device::Device() noexcept
@@ -124,7 +124,7 @@ namespace ZE::RHI::DX12
 		if (device)
 		{
 			GarbageCollector::Get().Flush(*this);
-			switch (Settings::GpuVendor)
+			switch (vendor)
 			{
 			case GFX::VendorGPU::Intel:
 			{
@@ -169,10 +169,10 @@ namespace ZE::RHI::DX12
 
 	Expected<Device> Device::Create(const Window::MainWindow& window, U32 descriptorCount) noexcept
 	{
-		Device dev = {};
+		Device dev;
 #if !_ZE_MODE_RELEASE
 		// Load WinPixGpuCapturer.dll
-		if (Settings::IsEnabledPIXAttaching() && GetModuleHandleW(L"WinPixGpuCapturer.dll") == 0)
+		if (Settings::GfxConfig.IsActivePIX() && GetModuleHandleW(L"WinPixGpuCapturer.dll") == 0)
 		{
 			// Find latest WinPixGpuCapturer.dll path
 			LPWSTR programFilesPath = nullptr;
@@ -209,7 +209,7 @@ namespace ZE::RHI::DX12
 		DX::ComPtr<IDebug> debugInterface = nullptr;
 		ZE_DX_RET_FAILED_EXPECT(D3D12GetDebugInterface(IID_PPV_ARGS(&debugInterface)));
 		debugInterface->EnableDebugLayer();
-		if (Settings::IsEnabledGPUValidation())
+		if (Settings::GfxConfig.IsActiveGBV())
 			debugInterface->SetEnableGPUBasedValidation(true);
 
 		ZE_EXPECT_RET_FAILED(dev.debugManager, DX::DebugInfoManager::Create());
@@ -222,7 +222,7 @@ namespace ZE::RHI::DX12
 		// Find adapter
 		DX::ComPtr<DX::IFactory> factory;
 		ZE_EXPECT_RET_FAILED(factory, DX::CreateFactory());
-		DX::ComPtr<DX::IAdapter> adapter = DX::CreateAdapter(factory);
+		DX::ComPtr<DX::IAdapter> adapter = DX::CreateAdapter(factory, dev.vendor);
 		if (adapter == nullptr)
 		{
 			ZE_DX_RET_FAILED_EXPECT(DX::Error::NO_ADAPTER_ERROR);
@@ -232,7 +232,7 @@ namespace ZE::RHI::DX12
 			{
 				HRESULT hr = E_FAIL;
 				// Initialize via hardware specific functions
-				switch (Settings::GpuVendor)
+				switch (dev.vendor)
 				{
 				case GFX::VendorGPU::AMD:
 				{
@@ -310,7 +310,7 @@ namespace ZE::RHI::DX12
 		}
 
 		// Add remaining extension ctx
-		if (Settings::GpuVendor == GFX::VendorGPU::Intel)
+		if (dev.vendor == GFX::VendorGPU::Intel)
 		{
 			if (SUCCEEDED(INTC_LoadExtensionsLibrary()))
 			{
@@ -396,7 +396,7 @@ namespace ZE::RHI::DX12
 			ZE_CODE_WARNING(ZE_DX_ERROR(hr), "Failed to access InfoQueue interface, falling back to default debug layer behavior!");
 		}
 
-		if (Settings::IsEnabledGPUValidation())
+		if (Settings::GfxConfig.IsActiveGBV())
 		{
 			DX::ComPtr<IDebugDevice> debugDevice = nullptr;
 			hr = dev.device.As(&debugDevice);
@@ -469,10 +469,6 @@ namespace ZE::RHI::DX12
 		if (FAILED(dev.device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS, &options, sizeof(options))))
 			options.ResourceHeapTier = D3D12_RESOURCE_HEAP_TIER_1;
 
-		D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5 = {};
-		if (FAILED(dev.device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5))))
-			options5.RaytracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
-
 		D3D12_FEATURE_DATA_D3D12_OPTIONS16 options16 = {};
 		if (FAILED(dev.device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS16, &options16, sizeof(options16))))
 			options16.GPUUploadHeapSupported = false;
@@ -488,32 +484,46 @@ namespace ZE::RHI::DX12
 		tightAlignment.SupportTier = D3D12_TIGHT_ALIGNMENT_TIER_NOT_SUPPORTED;
 
 		ZE_EXPECT_RET_FAILED(dev.allocator, AllocatorGPU::Create(dev, options.ResourceHeapTier, options16.GPUUploadHeapSupported, tightAlignment.SupportTier));
+		return dev;
+	}
+	
+	GFX::DeviceCaps Device::GetCapabilities() const noexcept
+	{
+		GFX::DeviceCaps caps = {};
+		caps.Vendor = vendor;
+		caps.MaxRenderTargets = D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT;
 
 		// Check for RT
+		D3D12_FEATURE_DATA_D3D12_OPTIONS5 options5 = {};
+		if (FAILED(device->CheckFeatureSupport(D3D12_FEATURE_D3D12_OPTIONS5, &options5, sizeof(options5))))
+			options5.RaytracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
 		switch (options5.RaytracingTier)
 		{
 		default:
 			ZE_ENUM_UNHANDLED();
 		case D3D12_RAYTRACING_TIER_NOT_SUPPORTED:
-			Settings::RayTracingTier = GFX::RayTracingTier::None;
+			caps.RtTier = GFX::RayTracingTier::None;
 			break;
 		case D3D12_RAYTRACING_TIER_1_0:
-			Settings::RayTracingTier = GFX::RayTracingTier::V1_0;
+			caps.RtTier = GFX::RayTracingTier::V1_0;
 			break;
 		case D3D12_RAYTRACING_TIER_1_1:
-			Settings::RayTracingTier = GFX::RayTracingTier::V1_1;
+			caps.RtTier = GFX::RayTracingTier::V1_1;
 			break;
 		case D3D12_RAYTRACING_TIER_1_2:
-			Settings::RayTracingTier = GFX::RayTracingTier::V1_2;
+			caps.RtTier = GFX::RayTracingTier::V1_2;
 			break;
 		}
 
-		// No support for 8 bit indices on DirectX
-		Settings::SetU8IndexBuffers(false);
-		Settings::SetGfxSupportSSSR(true);
-		Settings::SetGfxSupportAsyncQueue(true);
-
-		return dev;
+		caps.Support.SSSR = true;
+		caps.Support.DOF = true;
+		caps.Support.PIX = true;
+		caps.Support.AsyncQueue = true;
+		caps.Support.IndexBufferU8 = false;
+		caps.Support.HBAO = true;
+		caps.Support.FfxFsr = true;
+		caps.Support.XeSS = true;
+		return caps;
 	}
 
 	GFX::ShaderModel Device::GetMaxShaderModel() const noexcept

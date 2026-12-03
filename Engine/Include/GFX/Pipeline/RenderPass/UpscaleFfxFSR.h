@@ -37,7 +37,7 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleFfxFSR
 		virtual ~ExecuteData();
 	};
 
-	constexpr bool Evaluate() noexcept { return Settings::Upscaler == UpscalerType::FfxFsr; }
+	constexpr bool Evaluate() noexcept { return Settings::GfxConfig.GetCurrentUpscaler() == UpscalerType::FfxFsr; }
 
 	Expected<UInt2> InnerMemoryQuery(Device& dev, const FrameResourceDesc& desc) noexcept;
 	PassDesc GetDesc() noexcept;

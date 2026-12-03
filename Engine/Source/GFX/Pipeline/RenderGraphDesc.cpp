@@ -16,7 +16,7 @@ namespace ZE::GFX::Pipeline
 		AddResource(BACKBUFFER_NAME,
 			{
 				{ 1, 1 }, 1, FrameResourceFlag::None | FrameResourceFlag::SyncDisplaySize,
-				Settings::BackbufferFormat, ColorF4(0.0f, 0.0f, 0.0f, 1.0f)
+				Settings::GfxConfig.GetBackbufferFormat(), ColorF4(0.0f, 0.0f, 0.0f, 1.0f)
 			});
 	}
 
