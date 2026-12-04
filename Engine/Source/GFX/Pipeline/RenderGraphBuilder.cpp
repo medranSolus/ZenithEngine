@@ -1248,7 +1248,7 @@ namespace ZE::GFX::Pipeline
 					std::vector<BarrierTransition>& endBarriers, BarrierTransition& barrier, bool noSplitUseEnd) noexcept
 					{
 #if _ZE_MODE_DEBUG || _ZE_MODE_DEV
-						noSplitUseEnd |= Settings::IsEnabledSplitRenderSubmissions();
+						noSplitUseEnd |= Settings::GfxConfig.IsActiveSplitRenderSubmissions();
 #endif
 						if (noSplitUseEnd || (graph.finalizationFlags & GraphFinalizeFlag::NoSplitBarriersUseEnd))
 							endBarriers.emplace_back(barrier);
@@ -2214,50 +2214,54 @@ namespace ZE::GFX::Pipeline
 									framebufferUpdate = true;
 									resourcesUpdate = true;
 								}
-
-								std::vector<std::string> currentInputs = pass.GetInputs();
-								if (inputsNotSorted)
-								{
-									activeInputs = activePass.GetInputs();
-									std::sort(activeInputs.begin(), activeInputs.end());
-									inputsNotSorted = false;
-								}
-								std::sort(currentInputs.begin(), currentInputs.end());
-								if (activeInputs == currentInputs)
-								{
-									std::vector<std::string> currentOutputs = pass.GetOutputs();
-									if (outputsNotSorted)
-									{
-										activeOutputs = activePass.GetOutputs();
-										std::sort(activeOutputs.begin(), activeOutputs.end());
-										outputsNotSorted = false;
-									}
-									std::sort(currentOutputs.begin(), currentOutputs.end());
-									if (activeOutputs == currentOutputs)
-									{
-										computed.NodeGroupIndex = j;
-										ZE_ASSERT(computed.GraphPassInfo, "Handle to the computed pass info set up incorrectly!");
-
-										auto& passInfo = *computed.GraphPassInfo.Cast<RenderGraph::ParallelPassGroup::PassInfo>();
-										passInfo.Exec = pass.GetDesc().Execute;
-										bool update = false;
-										ZE_EXPECT_RET_FAILED_CODE(update, SetupPassData(dev, graph, buildData, signalUploadWait, pass, i, passInfo.Data.ExecData));
-										cascadeUpdate |= update | buildData.FrameBufferUpdatePending;
-										// If some pass requires to force framebuffer reload
-										framebufferUpdate |= buildData.FrameBufferUpdatePending;
-
-										if (resourcesUpdate)
-											passInfo.Data.Resources = GetNodeResources(i);
-									}
-									else
-										graphUpdate = true;
-								}
-								else
+								// Early check if pass queue type changed, if so then graph update is required anyway
+								if (activePass.IsAsync() != pass.IsAsync() && Settings::GfxConfig.GetDeviceCaps().Support.AsyncQueue)
 									graphUpdate = true;
+								else
+								{
+									std::vector<std::string> currentInputs = pass.GetInputs();
+									if (inputsNotSorted)
+									{
+										activeInputs = activePass.GetInputs();
+										std::sort(activeInputs.begin(), activeInputs.end());
+										inputsNotSorted = false;
+									}
+									std::sort(currentInputs.begin(), currentInputs.end());
+									if (activeInputs != currentInputs)
+										graphUpdate = true;
+									else
+									{
+										std::vector<std::string> currentOutputs = pass.GetOutputs();
+										if (outputsNotSorted)
+										{
+											activeOutputs = activePass.GetOutputs();
+											std::sort(activeOutputs.begin(), activeOutputs.end());
+											outputsNotSorted = false;
+										}
+										std::sort(currentOutputs.begin(), currentOutputs.end());
+										if (activeOutputs != currentOutputs)
+											graphUpdate = true;
+										else
+										{
+											computed.NodeGroupIndex = j;
+											ZE_ASSERT(computed.GraphPassInfo, "Handle to the computed pass info set up incorrectly!");
+
+											auto& passInfo = *computed.GraphPassInfo.Cast<RenderGraph::ParallelPassGroup::PassInfo>();
+											passInfo.Exec = pass.GetDesc().Execute;
+											bool update = false;
+											ZE_EXPECT_RET_FAILED_CODE(update, SetupPassData(dev, graph, buildData, signalUploadWait, pass, i, passInfo.Data.ExecData));
+											cascadeUpdate |= update | buildData.FrameBufferUpdatePending;
+											// If some pass requires to force framebuffer reload
+											framebufferUpdate |= buildData.FrameBufferUpdatePending;
+
+											if (resourcesUpdate)
+												passInfo.Data.Resources = GetNodeResources(i);
+										}
+									}
+								}
 							}
 							else
 								graphUpdate = pass.GetExecType() == PassExecutionType::Producer || pass.GetExecType() == PassExecutionType::StaticProcessor;
-
 							break;
 						}
 					}

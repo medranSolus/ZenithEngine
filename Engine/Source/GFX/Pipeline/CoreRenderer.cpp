@@ -130,12 +130,6 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		graphDesc.AddResource("gbuffReactive",
 			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncRenderSize), PixelFormat::R8_UNorm, "GBuff reactive mask"));
 
-		// Copy of resources for async compute SSAO
-		graphDesc.AddResource("gbuffDepthCompute",
-			GENERIC_TEX2D_DESC(FrameResourceFlag::SyncRenderSize | FrameResourceFlag::ForceDSV, PixelFormat::DepthOnly, "GBuff depth compute copy"));
-		graphDesc.AddResource("gbuffNormalCompute",
-			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncRenderSize), PixelFormat::R16G16_SNorm, "GBuff normals compute copy"));
-
 		// Light related resources
 		graphDesc.AddResource("directLighting",
 			CLR_COLOR_TEX2D_DESC(Base(FrameResourceFlag::SyncRenderSize), PixelFormat::R16G16B16A16_Float, ColorF4{ 0.0f, 0.0f, 0.0f, 0.0f }, "Direct lighting"));
@@ -251,20 +245,6 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
-		{
-			ZE_COPY_BUFFER_DEBUG_MARKER("Copy gbuffer for async SSAO");
-			RenderPass::CopyBuffer<2 ZE_COPY_BUFFER_MARKER_SET>::ExecuteData copyInfo;
-			copyInfo.Info[0].Method = RenderPass::CopyMethod::FullResource;
-			copyInfo.Info[1].Method = RenderPass::CopyMethod::FullResource;
-
-			RenderNode node("lambertianComputeCopy", "", RenderPass::CopyBuffer<2 ZE_COPY_BUFFER_MARKER_SET>::GetDesc(Base(CorePassType::LambertianComputeCopy),
-				copyInfo, []() noexcept { return Settings::GfxConfig.IsActiveAsyncAO(); }), PassExecutionType::Processor);
-			node.AddInput("lambertian.DS", TextureLayout::CopySource);
-			node.AddInput("lambertian.GB_N", TextureLayout::CopySource);
-			node.AddOutput("DS", TextureLayout::CopyDest, "gbuffDepthCompute", "gbuffDepth");
-			node.AddOutput("GB_N", TextureLayout::CopyDest, "gbuffNormalCompute", "gbuffNormal");
-			graphDesc.RenderPasses.emplace_back(std::move(node));
-		}
 #pragma endregion
 #pragma region Lightning
 		const UInt2 shadowMapDim = { params.ShadowMapSize, params.ShadowMapSize };
@@ -329,8 +309,8 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 		{
 			RenderNode node("ssao", "xegtao", RenderPass::XeGTAO::GetDesc(), PassExecutionType::Producer, Settings::GfxConfig.IsActiveAsyncAO());
-			node.AddInput("lambertianComputeCopy.DS", TextureLayout::ShaderResource);
-			node.AddInput("lambertianComputeCopy.GB_N", TextureLayout::ShaderResource);
+			node.AddInput("lambertian.DS", TextureLayout::ShaderResource);
+			node.AddInput("lambertian.GB_N", TextureLayout::ShaderResource);
 			node.AddInnerBuffer(TextureLayout::UnorderedAccess,
 				TEX2D_MIP_DESC(FrameResourceFlag::SyncRenderSize | FrameResourceFlag::ForceSRV, PixelFormat::R32_Float, 5, "XeGTAO viewspace depth"));
 			node.AddInnerBuffer(TextureLayout::UnorderedAccess,
@@ -344,8 +324,8 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 		{
 			RenderNode node("ssao", "cacao", RenderPass::CACAO::GetDesc(), PassExecutionType::Producer, Settings::GfxConfig.IsActiveAsyncAO());
-			node.AddInput("lambertianComputeCopy.DS", TextureLayout::ShaderResource);
-			node.AddInput("lambertianComputeCopy.GB_N", TextureLayout::ShaderResource);
+			node.AddInput("lambertian.DS", TextureLayout::ShaderResource);
+			node.AddInput("lambertian.GB_N", TextureLayout::ShaderResource);
 			node.AddOutput("SB", TextureLayout::UnorderedAccess, "ssao");
 			node.SetHintCompute();
 			node.DisableExecDataCaching();

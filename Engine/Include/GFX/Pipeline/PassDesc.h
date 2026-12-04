@@ -67,7 +67,6 @@ namespace ZE::GFX::Pipeline
 		MotionVectorsClear,
 		ReactiveMaskClear,
 		Lambertian,
-		LambertianComputeCopy,
 
 		LightClear,
 		DirectionalLight,
