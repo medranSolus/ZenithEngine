@@ -1739,6 +1739,7 @@ namespace ZE::GFX::Pipeline
 
 			dependencyLevels.resize(passDescs.size(), 0);
 			dependencyLevelCount = 0;
+			std::unordered_map<std::string_view, std::string> resourceReplacementLookup;
 			for (U32 node : topoplogyOrder)
 			{
 				auto& computed = computedGraph.at(node);
@@ -1823,7 +1824,21 @@ namespace ZE::GFX::Pipeline
 							computed.OutputResources.emplace_back(output);
 					}
 					else if (replacement != "")
-						computed.OutputResources.emplace_back(replacement);
+					{
+						// Check if given replacement got updated
+						auto* newReplacement = &replacement;
+						auto itReplace = resourceReplacementLookup.find(replacement);
+						if (itReplace != resourceReplacementLookup.end())
+							newReplacement = &itReplace->second;
+
+						// Register given output with replacement for propagation
+						auto itOutput = resourceReplacementLookup.find(output);
+						if (itOutput != resourceReplacementLookup.end())
+							itOutput->second = *newReplacement;
+						else
+							resourceReplacementLookup.emplace(output, *newReplacement);
+						computed.OutputResources.emplace_back(*newReplacement);
+					}
 					else if (it != originalInputs.end())
 						computed.OutputResources.emplace_back(computed.InputResources.at(std::distance(originalInputs.begin(), it)));
 					else
