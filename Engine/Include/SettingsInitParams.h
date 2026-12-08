@@ -31,6 +31,8 @@ namespace ZE
 		EnableIBL = 128,
 		// Enable Depth of Field effect.
 		EnableDOF = 256,
+		// Enable Lens effect.
+		EnableLens = 512,
 	};
 	ZE_ENUM_OPERATORS(SettingsInitFlag, SettingsInitFlags);
 

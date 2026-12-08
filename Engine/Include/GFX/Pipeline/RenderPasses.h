@@ -10,6 +10,7 @@
 #include "RenderPass/HBAO.h"
 #include "RenderPass/HorizontalBlur.h"
 #include "RenderPass/Lambertian.h"
+#include "RenderPass/Lens.h"
 #include "RenderPass/LightCombine.h"
 #include "RenderPass/LoadLightmapsDiffuse.h"
 #include "RenderPass/LoadLightmapsSpecular.h"

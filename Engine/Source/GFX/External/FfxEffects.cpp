@@ -6,6 +6,7 @@ ZE_WARNING_PUSH
 #include "FidelityFX/host/ffx_fsr1.h"
 #include "FidelityFX/host/ffx_fsr2.h"
 #include "FidelityFX/host/ffx_fsr3upscaler.h"
+#include "FidelityFX/host/ffx_lens.h"
 #include "FidelityFX/host/ffx_lpm.h"
 #include "FidelityFX/host/ffx_sssr.h"
 #include "../src/components/cacao/ffx_cacao_private.h"
@@ -14,6 +15,7 @@ ZE_WARNING_PUSH
 #include "../src/components/fsr1/ffx_fsr1_private.h"
 #include "../src/components/fsr2/ffx_fsr2_private.h"
 #include "../src/components/fsr3upscaler/ffx_fsr3upscaler_private.h"
+#include "../src/components/lens/ffx_lens_private.h"
 #include "../src/components/lpm/ffx_lpm_private.h"
 #include "../src/components/sssr/ffx_sssr_private.h"
 ZE_WARNING_POP
@@ -30,6 +32,7 @@ namespace ZE::GFX::External::FFX
 	FfxErrorCode GetShaderInfoFSR1(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
 	FfxErrorCode GetShaderInfoFSR2(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
 	FfxErrorCode GetShaderInfoFSR3(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
+	FfxErrorCode GetShaderInfoLens(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
 	FfxErrorCode GetShaderInfoLPM(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
 	FfxErrorCode GetShaderInfoSSSR(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept;
 	FfxErrorCode InitShader(Resource::Shader& shader, Device* dev, const std::string& name) noexcept;
@@ -230,6 +233,19 @@ namespace ZE::GFX::External::FFX
 			}
 			break;
 		}
+		case FFX_EFFECT_LENS:
+		{
+			switch (passId)
+			{
+			case FFX_LENS_PASS_MAIN_PASS:
+				permutationOptions &= LENS_SHADER_PERMUTATION_ALLOW_FP16 | LENS_SHADER_PERMUTATION_FORCE_WAVE64;
+				break;
+			default:
+				ZE_FAIL("Invalid pass for Lens!");
+				break;
+			}
+			break;
+		}
 		case FFX_EFFECT_LPM:
 		{
 			switch (passId)
@@ -295,6 +311,9 @@ namespace ZE::GFX::External::FFX
 			break;
 		case FFX_EFFECT_FSR3UPSCALER:
 			code = GetShaderInfoFSR3(dev, pass, permutationOptions, shaderBlob, shader);
+			break;
+		case FFX_EFFECT_LENS:
+			code = GetShaderInfoLens(dev, pass, permutationOptions, shaderBlob, shader);
 			break;
 		case FFX_EFFECT_LPM:
 			code = GetShaderInfoLPM(dev, pass, permutationOptions, shaderBlob, shader);
@@ -1639,6 +1658,48 @@ namespace ZE::GFX::External::FFX
 		default:
 		{
 			ZE_FAIL("Invalid pass for FSR3!");
+			return FFX_ERROR_INVALID_ENUM;
+		}
+		}
+		return FFX_OK;
+	}
+
+	FfxErrorCode GetShaderInfoLens(Device* dev, FfxPass pass, U32 permutationOptions, FfxShaderBlob& shaderBlob, Resource::Shader* shader) noexcept
+	{
+		static const char* samplerNames[] = { "s_LinearClamp" };
+		static const char* cbvNames[] = { "cbLens" };
+
+		const bool fp16 = permutationOptions & LENS_SHADER_PERMUTATION_ALLOW_FP16;
+		const bool wave64 = permutationOptions & LENS_SHADER_PERMUTATION_FORCE_WAVE64;
+
+		switch (pass)
+		{
+		case FFX_LENS_PASS_MAIN_PASS:
+		{
+			static const char* srvNames[] = { "r_input_texture" };
+			static const char* uavNames[] = { "rw_output_texture" };
+			constexpr FfxShaderBlob BLOB =
+			{
+				nullptr, 0, // Blob, data
+				1, 1, 1, 0, 0, 0, 0, // CBV, SRV tex, UAV tex, SRV buff, UAV buff, samplers, RT
+				cbvNames, SLOTS, COUNTS, nullptr, // CBV
+				srvNames, SLOTS, COUNTS, nullptr, // SRV tex
+				uavNames, SLOTS, COUNTS, nullptr, // UAV tex
+				nullptr, nullptr, nullptr, nullptr, // SRV buff
+				nullptr, nullptr, nullptr, nullptr, // UAV buff
+				samplerNames, SLOTS, COUNTS, nullptr, // Samplers
+				nullptr, nullptr, nullptr, nullptr, // RT acc
+			};
+			std::memcpy(&shaderBlob, &BLOB, sizeof(FfxShaderBlob));
+
+			if (shader)
+				return InitShader(*shader, dev, "LensEffectCS" + GetGeneralPermutation(fp16, wave64));
+			break;
+		}
+		default:
+		{
+			ZE_FAIL("Invalid pass for Lens!");
+
 			return FFX_ERROR_INVALID_ENUM;
 		}
 		}

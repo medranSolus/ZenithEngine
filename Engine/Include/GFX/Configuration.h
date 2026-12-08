@@ -27,6 +27,7 @@ namespace ZE::GFX
 			bool ibl : 1 = false;
 			bool sssr : 1 = false;
 			bool dof : 1 = false;
+			bool lensEffect : 1 = false;
 			bool debugView : 1 = false;
 			bool imgui : 1 = false;
 		} active;
@@ -54,6 +55,7 @@ namespace ZE::GFX
 		constexpr bool IsActiveIBL() const noexcept { return active.ibl; }
 		constexpr bool IsActiveSSSR() const noexcept { return active.sssr; }
 		constexpr bool IsActiveDOF() const noexcept { return active.dof; }
+		constexpr bool IsActiveLensEffect() const noexcept { return active.lensEffect; }
 		constexpr bool IsActiveDebugView() const noexcept { return active.debugView; }
 		constexpr bool IsActiveImGui() const noexcept { return active.imgui; }
 		constexpr bool IsActiveAO() const noexcept { return currentAO != AOType::None; }
@@ -71,6 +73,7 @@ namespace ZE::GFX
 		constexpr void SetIBL(bool state) noexcept { active.ibl = state; }
 		constexpr void SetSSSR(bool state) noexcept { active.sssr = state && caps.Support.SSSR; }
 		constexpr void SetDOF(bool state) noexcept { active.dof = state && caps.Support.DOF; }
+		constexpr void SetLensEffect(bool state) noexcept { active.lensEffect = state; }
 		constexpr void SetDebugView(bool state) noexcept { active.debugView = state; }
 		constexpr void SetImGui(bool state) noexcept { active.imgui = state; }
 		constexpr void SetAO(AOType type) noexcept { if (IsAOTypeSupported(type)) currentAO = type; }

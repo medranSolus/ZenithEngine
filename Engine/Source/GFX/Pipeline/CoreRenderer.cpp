@@ -151,6 +151,8 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			GENERIC_TEX2D_DESC(FrameResourceFlag::SyncRenderSize | FrameResourceFlag::ForceUAV, PixelFormat::R16G16B16A16_Float, "Raw lighted scene"));
 		graphDesc.AddResource("upscaledScene",
 			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), PixelFormat::R16G16B16A16_Float, "Upscaled scene"));
+		graphDesc.AddResource("postProcessScene",
+			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), PixelFormat::R16G16B16A16_Float, "Scene after post-process effects"));
 		graphDesc.AddResource("tonemapedScene",
 			GENERIC_TEX2D_DESC(Base(FrameResourceFlag::SyncDisplaySize), Utils::RemoveSRGB(Settings::GfxConfig.GetBackbufferFormat()), "Tonemapped scene"));
 
@@ -540,22 +542,30 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
-			RenderNode node("tonemap", "agx", RenderPass::TonemapAgX::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
+			RenderNode node("lens", "", RenderPass::Lens::GetDesc(graphDesc.GetFormat("postProcessScene")), PassExecutionType::StaticProcessor);
 			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddOutput("RT", TextureLayout::UnorderedAccess, "postProcessScene", "upscaledScene");
+			node.SetHintCompute();
+			node.DisableExecDataCaching();
+			graphDesc.RenderPasses.emplace_back(std::move(node));
+		}
+		{
+			RenderNode node("tonemap", "agx", RenderPass::TonemapAgX::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
 			RenderNode node("tonemap", "collection", RenderPass::TonemapCollection::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
 			RenderNode node("tonemap", "gt7", RenderPass::TonemapGT7::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetInitDataGpuUploadRequired();
 			node.SetHintGfx();
@@ -563,7 +573,7 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 		{
 			RenderNode node("tonemap", "lpm", RenderPass::TonemapLPM::GetDesc(), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::UnorderedAccess, "tonemapedScene");
 			node.SetHintCompute();
 			node.DisableExecDataCaching();
@@ -571,21 +581,21 @@ namespace ZE::GFX::Pipeline::CoreRenderer
 		}
 		{
 			RenderNode node("tonemap", "reinhard", RenderPass::TonemapReinhard::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
 			RenderNode node("tonemap", "reinhardX", RenderPass::TonemapReinhardX::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));
 		}
 		{
 			RenderNode node("tonemap", "vdr", RenderPass::TonemapVDR::GetDesc(Settings::GfxConfig.GetBackbufferFormat()), PassExecutionType::Processor);
-			node.AddInput("verticalBlur.RT", TextureLayout::ShaderResource);
+			node.AddInput("lens.RT", TextureLayout::ShaderResource);
 			node.AddOutput("RT", TextureLayout::RenderTarget, BACKBUFFER_NAME);
 			node.SetHintGfx();
 			graphDesc.RenderPasses.emplace_back(std::move(node));

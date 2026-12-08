@@ -105,6 +105,7 @@ namespace ZE::GFX::Pipeline
 		TonemapLPMSceneCopy,
 
 		Wireframe,
+		Lens,
 		DearImGui,
 		DebugView,
 		// Begining of the range that is possible for other custom passes to use their own

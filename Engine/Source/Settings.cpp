@@ -38,6 +38,7 @@ namespace ZE
 #if _ZE_GFX_MARKERS
 		GfxConfig.SetGpuTags(true);
 #endif
+		GfxConfig.SetLensEffect(params.Flags & SettingsInitFlag::EnableLens);
 		GfxConfig.SetDOF(params.Flags & SettingsInitFlag::EnableDOF);
 		GfxConfig.SetSSSR(params.Flags & SettingsInitFlag::EnableSSSR);
 		GfxConfig.SetAsyncAO(params.Flags & SettingsInitFlag::AsyncAO);

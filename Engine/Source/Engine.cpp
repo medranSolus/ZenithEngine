@@ -303,11 +303,10 @@ namespace ZE
 					ImGui::Checkbox("SSSR##enable", &sssr);
 						Settings::GfxConfig.SetSSSR(sssr);
 					ImGui::EndDisabled();
-#if !_ZE_MODE_RELEASE
-						bool debugView = Settings::GfxConfig.IsActiveDebugView();
-					ImGui::Checkbox("Debug view##enable", &debugView);
-						Settings::GfxConfig.SetDebugView(debugView);
-#endif
+
+						bool lensEffect = Settings::GfxConfig.IsActiveLensEffect();
+						ImGui::Checkbox("Lens Effect##enable", &lensEffect);
+						Settings::GfxConfig.SetLensEffect(lensEffect);
 					}
 					ImGui::NextColumn();
 					{
@@ -316,6 +315,11 @@ namespace ZE
 						ImGui::Checkbox("Depth of Field##enable", &dof);
 						Settings::GfxConfig.SetDOF(dof);
 						ImGui::EndDisabled();
+#if !_ZE_MODE_RELEASE
+						bool debugView = Settings::GfxConfig.IsActiveDebugView();
+						ImGui::Checkbox("Debug view##enable", &debugView);
+						Settings::GfxConfig.SetDebugView(debugView);
+#endif
 					}
 					ImGui::Columns(1);
 					ImGui::NewLine();

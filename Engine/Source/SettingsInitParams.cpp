@@ -20,6 +20,7 @@ namespace ZE
 		parser.AddOption("ibl");
 		parser.AddOption("sssr");
 		parser.AddOption("dof");
+		parser.AddOption("lens");
 
 		// Tonemappers
 		parser.AddOption("tonemap-exp");
@@ -75,6 +76,8 @@ namespace ZE
 			params.Flags |= SettingsInitFlag::EnableSSSR;
 		if (parser.GetOption("dof"))
 			params.Flags |= SettingsInitFlag::EnableDOF;
+		if (parser.GetOption("lens"))
+			params.Flags |= SettingsInitFlag::EnableLens;
 
 		if (parser.GetOption("ffx-fsr"))
 			params.Upscaler = GFX::UpscalerType::FfxFsr;
