@@ -237,4 +237,34 @@ namespace ZE::AHI::OpenAL
 
 		return dev;
 	}
+
+	Status Device::StartAtomicUpdate() const noexcept
+	{
+		if (IsExtensionSupported("AL_SOFT_deferred_updates"))
+		{
+			alDeferUpdatesSOFT();
+			ZE_AL_RET_FAILED();
+		}
+		else
+		{
+			alcSuspendContext(context);
+			ZE_ALC_RET_FAILED(device);
+		}
+		return {};
+	}
+
+	Status Device::EndAtomicUpdate() const noexcept
+	{
+		if (IsExtensionSupported("AL_SOFT_deferred_updates"))
+		{
+			alProcessUpdatesSOFT();
+			ZE_AL_RET_FAILED();
+		}
+		else
+		{
+			alcProcessContext(context);
+			ZE_ALC_RET_FAILED(device);
+		}
+		return {};
+	}
 }

@@ -17,6 +17,9 @@ namespace ZE::AHI::OpenAL
 	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = nullptr;
 	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = nullptr;
 	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = nullptr;
+	// AL_SOFT_deferred_updates
+	LPALDEFERUPDATESSOFT alDeferUpdatesSOFT = nullptr;
+	LPALPROCESSUPDATESSOFT alProcessUpdatesSOFT = nullptr;
 
 	void LoadExtensions(Device& dev) noexcept
 	{
@@ -40,6 +43,11 @@ namespace ZE::AHI::OpenAL
 			alAuxiliaryEffectSloti = reinterpret_cast<LPALAUXILIARYEFFECTSLOTI>(alGetProcAddress("alAuxiliaryEffectSloti"));
 			alDeleteAuxiliaryEffectSlots = reinterpret_cast<LPALDELETEAUXILIARYEFFECTSLOTS>(alGetProcAddress("alDeleteAuxiliaryEffectSlots"));
 			alGenAuxiliaryEffectSlots = reinterpret_cast<LPALGENAUXILIARYEFFECTSLOTS>(alGetProcAddress("alGenAuxiliaryEffectSlots"));
+		}
+		if (dev.IsExtensionSupported("AL_SOFT_deferred_updates"))
+		{
+			alDeferUpdatesSOFT = reinterpret_cast<LPALDEFERUPDATESSOFT>(alGetProcAddress("alDeferUpdatesSOFT"));
+			alProcessUpdatesSOFT = reinterpret_cast<LPALPROCESSUPDATESSOFT>(alGetProcAddress("alProcessUpdatesSOFT"));
 		}
 	}
 #pragma endregion

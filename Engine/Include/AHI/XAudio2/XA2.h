@@ -25,6 +25,8 @@ namespace ZE::AHI::XAudio2
 {
 	// Enable ComPtr for all XAudio2 namespace
 	using Platform::WinAPI::ComPtr;
+	// Specify to allow deferral of operations commitment
+	constexpr U32 DEFERRED_OPERATION_SET = 1;
 
 	// Computes sample rate to be in correct format used by the XAudio2 (correct range and with correct step)
 	constexpr U32 ComputeSampleRate(U32 sampleRate) noexcept;

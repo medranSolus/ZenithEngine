@@ -19,7 +19,7 @@ namespace ZE::AHI::XAudio2
 
 		static Expected<SoundGroup> Create(SFX::Device& dev, U32 sampleRate, const SFX::SoundGroup* outputGroup) noexcept;
 
-		Status SetVolume(float decibels) noexcept { return ZE_XA2_ERROR(submixVoice->SetVolume(GetVolumeLevel(decibels), XAUDIO2_COMMIT_NOW)); }
+		Status SetVolume(float decibels, bool atomic) noexcept { return ZE_XA2_ERROR(submixVoice->SetVolume(GetVolumeLevel(decibels), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
 
 		// Audio API Internal
 

@@ -24,6 +24,6 @@ namespace ZE::SFX
 
 		// Main Audio API
 
-		Status SetVolume(float decibels) noexcept { ZE_AHI_BACKEND_CALL_RET(SetVolume, decibels); }
+		Status SetVolume(float decibels, bool atomic = false) noexcept { ZE_AHI_BACKEND_CALL_RET(SetVolume, decibels, atomic); }
 	};
 }

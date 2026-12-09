@@ -15,7 +15,10 @@ namespace ZE::AHI::XAudio2
 
 		static Expected<Device> Create(U32 sampleRate) noexcept;
 
-		Status SetVolume(float decibels) noexcept { return ZE_XA2_ERROR(masterVoice->SetVolume(GetVolumeLevel(decibels), XAUDIO2_COMMIT_NOW)); }
+		Status SetVolume(float decibels, bool atomic) noexcept { return ZE_XA2_ERROR(masterVoice->SetVolume(GetVolumeLevel(decibels), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
+
+		Status StartAtomicUpdate() const noexcept { return {}; }
+		Status EndAtomicUpdate() const noexcept { return ZE_XA2_ERROR(device->CommitChanges(DEFERRED_OPERATION_SET)); }
 
 		// Audio API Internal
 

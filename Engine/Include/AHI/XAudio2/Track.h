@@ -17,8 +17,8 @@ namespace ZE::AHI::XAudio2
 
 		static Expected<Track> Create(SFX::Device& dev, const SFX::AudioBuffer& data, const SFX::SoundGroup* group) noexcept;
 
-		Status SetVolume(float decibels) noexcept { return ZE_XA2_ERROR(sourceVoice->SetVolume(GetVolumeLevel(decibels), XAUDIO2_COMMIT_NOW)); }
-		Status SetPitch(float semitones) noexcept { return ZE_XA2_ERROR(sourceVoice->SetFrequencyRatio(GetPitchLevel(semitones), XAUDIO2_COMMIT_NOW)); }
+		Status SetVolume(float decibels, bool atomic) noexcept { return ZE_XA2_ERROR(sourceVoice->SetVolume(GetVolumeLevel(decibels), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
+		Status SetPitch(float semitones, bool atomic) noexcept { return ZE_XA2_ERROR(sourceVoice->SetFrequencyRatio(GetPitchLevel(semitones), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
 
 		Status Resume() noexcept { return ZE_XA2_ERROR(sourceVoice->Start(0, XAUDIO2_COMMIT_NOW)); }
 		Status Pause() noexcept { return ZE_XA2_ERROR(sourceVoice->Stop(0, XAUDIO2_COMMIT_NOW)); }

@@ -31,7 +31,10 @@ namespace ZE::AHI::OpenAL
 
 		static Expected<Device> Create(U32 sampleRate) noexcept;
 
-		Status SetVolume(float decibels) noexcept { alListenerf(AL_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
+		Status SetVolume(float decibels, bool atomic) noexcept { alListenerf(AL_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
+
+		Status StartAtomicUpdate() const noexcept;
+		Status EndAtomicUpdate() const noexcept;
 
 		// Audio API Internal
 

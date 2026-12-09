@@ -25,6 +25,12 @@ namespace ZE::SFX
 
 		// Main Audio API
 
-		Status SetVolume(float decibels) noexcept { ZE_AHI_BACKEND_CALL_RET(SetVolume, decibels); }
+		Status SetVolume(float decibels, bool atomic = false) noexcept { ZE_AHI_BACKEND_CALL_RET(SetVolume, decibels, atomic); }
+		
+		// If large set of operations changing audio parameters is to be done,
+		// it's better to perform it as single atomic update to avoid additional overhead.
+		// Only one atomic update can be performed at a time
+		Status StartAtomicUpdate() const noexcept { ZE_AHI_BACKEND_CALL_RET(StartAtomicUpdate); }
+		Status EndAtomicUpdate() const noexcept { ZE_AHI_BACKEND_CALL_RET(EndAtomicUpdate); }
 	};
 }

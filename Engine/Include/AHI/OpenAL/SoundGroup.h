@@ -18,7 +18,7 @@ namespace ZE::AHI::OpenAL
 
 		static Expected<SoundGroup> Create(SFX::Device& dev, U32 sampleRate, const SFX::SoundGroup* outputGroup) noexcept;
 
-		Status SetVolume(float decibels) noexcept { alAuxiliaryEffectSlotf(effectSlot, AL_EFFECTSLOT_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
+		Status SetVolume(float decibels, bool atomic) noexcept { alAuxiliaryEffectSlotf(effectSlot, AL_EFFECTSLOT_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
 
 		// Audio API Internal
 

@@ -56,5 +56,8 @@ namespace ZE::AHI::OpenAL
 	extern LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti;
 	extern LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots;
 	extern LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
+	// AL_SOFT_deferred_updates
+	extern LPALDEFERUPDATESSOFT alDeferUpdatesSOFT;
+	extern LPALPROCESSUPDATESSOFT alProcessUpdatesSOFT;
 #pragma endregion
 }
