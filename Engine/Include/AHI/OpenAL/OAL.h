@@ -61,5 +61,8 @@ namespace ZE::AHI::OpenAL
 	// AL_SOFT_deferred_updates
 	extern LPALDEFERUPDATESSOFT alDeferUpdatesSOFT;
 	extern LPALPROCESSUPDATESSOFT alProcessUpdatesSOFT;
+	// ALC_SOFT_pause_device
+	extern LPALCDEVICEPAUSESOFT alcDevicePauseSOFT;
+	extern LPALCDEVICERESUMESOFT alcDeviceResumeSOFT;
 #pragma endregion
 }

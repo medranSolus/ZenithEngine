@@ -238,6 +238,26 @@ namespace ZE::AHI::OpenAL
 		return dev;
 	}
 
+	Status Device::ResumeAudio() const noexcept
+	{
+		if (IsExtensionSupported("ALC_SOFT_pause_device"))
+		{
+			alcDeviceResumeSOFT(device);
+			ZE_ALC_RET_FAILED(device);
+		}
+		return {};
+	}
+
+	Status Device::PauseAudio() const noexcept
+	{
+		if (IsExtensionSupported("ALC_SOFT_pause_device"))
+		{
+			alcDevicePauseSOFT(device);
+			ZE_ALC_RET_FAILED(device);
+		}
+		return {};
+	}
+
 	Status Device::StartAtomicUpdate() const noexcept
 	{
 		if (IsExtensionSupported("AL_SOFT_deferred_updates"))

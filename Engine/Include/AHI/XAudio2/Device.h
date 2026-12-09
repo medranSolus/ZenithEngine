@@ -17,6 +17,9 @@ namespace ZE::AHI::XAudio2
 
 		Status SetVolume(float decibels, bool atomic) noexcept { return ZE_XA2_ERROR(masterVoice->SetVolume(GetVolumeLevel(decibels), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
 
+		Status ResumeAudio() const noexcept { return ZE_XA2_ERROR(device->StartEngine()); }
+		Status PauseAudio() const noexcept { device->StopEngine(); return {}; }
+
 		Status StartAtomicUpdate() const noexcept { return {}; }
 		Status EndAtomicUpdate() const noexcept { return ZE_XA2_ERROR(device->CommitChanges(DEFERRED_OPERATION_SET)); }
 

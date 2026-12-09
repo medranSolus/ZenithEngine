@@ -33,6 +33,9 @@ namespace ZE::AHI::OpenAL
 
 		Status SetVolume(float decibels, bool atomic) noexcept { alListenerf(AL_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
 
+		Status ResumeAudio() const noexcept;
+		Status PauseAudio() const noexcept;
+
 		Status StartAtomicUpdate() const noexcept;
 		Status EndAtomicUpdate() const noexcept;
 

@@ -20,6 +20,9 @@ namespace ZE::AHI::OpenAL
 	// AL_SOFT_deferred_updates
 	LPALDEFERUPDATESSOFT alDeferUpdatesSOFT = nullptr;
 	LPALPROCESSUPDATESSOFT alProcessUpdatesSOFT = nullptr;
+	// ALC_SOFT_pause_device
+	LPALCDEVICEPAUSESOFT alcDevicePauseSOFT = nullptr;
+	LPALCDEVICERESUMESOFT alcDeviceResumeSOFT = nullptr;
 
 	void LoadExtensions(Device& dev) noexcept
 	{
@@ -48,6 +51,11 @@ namespace ZE::AHI::OpenAL
 		{
 			alDeferUpdatesSOFT = reinterpret_cast<LPALDEFERUPDATESSOFT>(alGetProcAddress("alDeferUpdatesSOFT"));
 			alProcessUpdatesSOFT = reinterpret_cast<LPALPROCESSUPDATESSOFT>(alGetProcAddress("alProcessUpdatesSOFT"));
+		}
+		if (dev.IsExtensionSupported("ALC_SOFT_pause_device"))
+		{
+			alcDevicePauseSOFT = reinterpret_cast<LPALCDEVICEPAUSESOFT>(alcGetProcAddress(dev.GetDevice(), "alcDevicePauseSOFT"));
+			alcDeviceResumeSOFT = reinterpret_cast<LPALCDEVICERESUMESOFT>(alcGetProcAddress(dev.GetDevice(), "alcDeviceResumeSOFT"));
 		}
 	}
 #pragma endregion
@@ -233,7 +241,7 @@ namespace ZE::AHI::OpenAL
 		{
 			float maxGain = alGetFloat(AL_GAIN_LIMIT_SOFT);
 			if (alGetError() == AL_NO_ERROR)
-				alSourcef(source, AL_MAX_GAIN, 1.0f);
+				alSourcef(source, AL_MAX_GAIN, maxGain);
 		}
 	}
 
