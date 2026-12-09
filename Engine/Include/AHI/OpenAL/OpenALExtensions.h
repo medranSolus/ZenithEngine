@@ -32,6 +32,7 @@
 	X(AL_SOFT_deferred_updates)			/* Perform updates to the multiple sound params in single step */ \
 	X(AL_SOFT_direct_channels)			/* Bypass 3D sound and route audio directly to the speakers (creating standard 2D audio) [EXT_3D] */ \
 	X(AL_SOFT_direct_channels_remix)	/* Extend functionality of AL_SOFT_direct_channels and allow for remixing into actual set of speakers [EXT_3D] */ \
+	X(AL_SOFT_gain_clamp_ex)			/* Custom gain limit */ \
 	X(AL_SOFT_source_spatialize)		/* Manual specification whether given source should be spatialized [EXT_3D] */
 
 // List of currently not used AL extensions, intended for use in X() macro
@@ -50,7 +51,6 @@
 	X(AL_SOFT_block_alignment)		/* Specify alignment requirements for compressed audio buffers */ \
 	X(AL_SOFT_buffer_length_query)	/* Same as AL_SOFT_source_length */ \
 	X(AL_SOFT_callback_buffer)		/* Register callbacks for streaming audio data */ \
-	X(AL_SOFT_gain_clamp_ex)		/* Custom gain limit */ \
 	X(AL_SOFT_loop_points)			/* Allows for looping mid-buffer rather than whole submitted audio data */ \
 	X(AL_SOFT_MSADPCM)				/* Support for Microsoft ADPCM format [EXT_FORMAT] */ \
 	X(AL_SOFT_source_latency)		/* Get exact latency of audio data being played, useful for sync with animation */ \

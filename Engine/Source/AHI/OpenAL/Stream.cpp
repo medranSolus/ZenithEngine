@@ -47,6 +47,7 @@ namespace ZE::AHI::OpenAL
 			alSource3i(audioStream.source, AL_AUXILIARY_SEND_FILTER, desc.Group->Get().oal.GetEffectSlot(), 0, 0);
 			ZE_AL_RET_FAILED_EXPECT();
 		}
+		SetSourceMaxGain(device, audioStream.source);
 
 		ZE_CODE_RET_FAILED_EXPECT(SetSource2D(device, audioStream.source));
 		audioStream.data->Source = audioStream.source;

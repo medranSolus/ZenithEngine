@@ -227,6 +227,16 @@ namespace ZE::AHI::OpenAL
 		return UINT_MAX;
 	}
 
+	void SetSourceMaxGain(Device& dev, ALuint source) noexcept
+	{
+		if (dev.IsExtensionSupported("AL_SOFT_gain_clamp_ex"))
+		{
+			float maxGain = alGetFloat(AL_GAIN_LIMIT_SOFT);
+			if (alGetError() == AL_NO_ERROR)
+				alSourcef(source, AL_MAX_GAIN, 1.0f);
+		}
+	}
+
 	Status SetSource2D(Device& dev, ALuint source) noexcept
 	{
 		alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);

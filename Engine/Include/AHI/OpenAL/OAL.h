@@ -18,6 +18,8 @@ namespace ZE::AHI::OpenAL
 	void LoadExtensions(class Device& dev) noexcept;
 	// Get OpenAL format description of sound data
 	ALenum GetALFormat(class Device& dev, SFX::ChannelMask channels, U8 bitsPerSample, bool isFloat) noexcept;
+	// Configure source to have maximum possible gain as implementation allows
+	void SetSourceMaxGain(class Device& dev, ALuint source) noexcept;
 	// Setup source parameters to disable spatialization
 	Status SetSource2D(class Device& dev, ALuint source) noexcept;
 	// Resume playback of a source if is paused

@@ -40,6 +40,7 @@ namespace ZE::AHI::OpenAL
 			alSource3i(track.source, AL_AUXILIARY_SEND_FILTER, group->Get().oal.GetEffectSlot(), 0, 0);
 			ZE_AL_RET_FAILED_EXPECT();
 		}
+		SetSourceMaxGain(device, track.source);
 
 		ZE_CODE_RET_FAILED_EXPECT(SetSource2D(device, track.source));
 		return track;
