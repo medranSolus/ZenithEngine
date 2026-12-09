@@ -39,6 +39,8 @@ namespace ZE::AHI::XAudio2
 #pragma region Functions
 	constexpr U32 ComputeSampleRate(U32 sampleRate) noexcept
 	{
+		if (sampleRate == 0)
+			return XAUDIO2_DEFAULT_SAMPLERATE;
 		return Math::Clamp(static_cast<U32>((sampleRate + XAUDIO2_QUANTUM_DENOMINATOR - 1) / XAUDIO2_QUANTUM_DENOMINATOR) * XAUDIO2_QUANTUM_DENOMINATOR,
 			static_cast<U32>(XAUDIO2_MIN_SAMPLE_RATE), static_cast<U32>(XAUDIO2_MAX_SAMPLE_RATE));
 	}
