@@ -1,6 +1,6 @@
 #define ZE_DOF_CB_RANGE 5
+#define _ZE_FORCE_FFX_WAVE
 #include "CB/ConstantsDOF.hlsli"
-#include "WaveOpsEmulation.hlsli"
 
 UAV_EX(globals, globallycoherent RWStructuredBuffer<DofGlobalVars>, 0, 0);
 UAV2D(near, FfxHalfOpt4, 1, 1);

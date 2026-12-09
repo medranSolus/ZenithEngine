@@ -264,19 +264,21 @@ namespace ZE::GFX::External::FFX
 			switch (passId)
 			{
 			case FFX_SSSR_PASS_DEPTH_DOWNSAMPLE:
-			permutationOptions &= SSSR_SHADER_PERMUTATION_ALLOW_FP16;
-			break;
+				permutationOptions &= SSSR_SHADER_PERMUTATION_ALLOW_FP16 | SSSR_SHADER_PERMUTATION_DEPTH_INVERTED;
+				break;
 			case FFX_SSSR_PASS_CLASSIFY_TILES:
-			permutationOptions &= SSSR_SHADER_PERMUTATION_ALLOW_FP16 | SSSR_SHADER_PERMUTATION_FORCE_WAVE64;
-			break;
+				permutationOptions &= SSSR_SHADER_PERMUTATION_ALLOW_FP16 | SSSR_SHADER_PERMUTATION_FORCE_WAVE64;
+				break;
 			case FFX_SSSR_PASS_PREPARE_BLUE_NOISE_TEXTURE:
 			case FFX_SSSR_PASS_PREPARE_INDIRECT_ARGS:
+				permutationOptions &= SSSR_SHADER_PERMUTATION_FORCE_WAVE64;
+				break;
 			case FFX_SSSR_PASS_INTERSECTION:
-			permutationOptions &= SSSR_SHADER_PERMUTATION_FORCE_WAVE64;
-			break;
+				permutationOptions &= SSSR_SHADER_PERMUTATION_FORCE_WAVE64 | SSSR_SHADER_PERMUTATION_DEPTH_INVERTED;
+				break;
 			default:
-			ZE_FAIL("Invalid pass for SSSR!");
-			break;
+				ZE_FAIL("Invalid pass for SSSR!");
+				break;
 			}
 			break;
 		}
@@ -722,6 +724,36 @@ namespace ZE::GFX::External::FFX
 		const bool fp16 = permutationOptions & DENOISER_SHADER_PERMUTATION_ALLOW_FP16;
 		const bool wave64 = permutationOptions & DENOISER_SHADER_PERMUTATION_FORCE_WAVE64;
 
+		auto getPermutationShadow = [](U8 filterPass, bool fp16, bool wave64) -> std::string
+			{
+				std::string suffix = "";
+				if (filterPass || fp16 || wave64)
+				{
+					suffix = '_';
+					if (filterPass)
+						suffix += filterPass == 1 ? '1' : '2';
+					if (fp16)
+						suffix += 'H';
+					if (wave64)
+						suffix += 'W';
+					if (Settings::GetGfxApi() == GfxApiType::DX11)
+					{
+						switch (Settings::GfxConfig.GetDeviceCaps().Vendor)
+						{
+						case VendorGPU::AMD:
+							suffix += 'A';
+							break;
+						case VendorGPU::Nvidia:
+							suffix += 'V';
+							break;
+						default:
+							break;
+						}
+					}
+				}
+				return suffix;
+			};
+
 		switch (pass)
 		{
 		case FFX_DENOISER_PASS_PREPARE_SHADOW_MASK:
@@ -744,7 +776,7 @@ namespace ZE::GFX::External::FFX
 			std::memcpy(&shaderBlob, &BLOB, sizeof(FfxShaderBlob));
 
 			if (shader)
-				return InitShader(*shader, dev, "DenoiserShadowsPrepareMaskCS" + GetGeneralPermutation(fp16, wave64));
+				return InitShader(*shader, dev, "DenoiserShadowsPrepareMaskCS" + getPermutationShadow(0, fp16, wave64));
 			break;
 		}
 		case FFX_DENOISER_PASS_SHADOWS_TILE_CLASSIFICATION:
@@ -768,7 +800,7 @@ namespace ZE::GFX::External::FFX
 			std::memcpy(&shaderBlob, &BLOB, sizeof(FfxShaderBlob));
 
 			if (shader)
-				return InitShader(*shader, dev, "DenoiserShadowsClassificationCS" + GetGeneralPermutation(fp16, wave64));
+				return InitShader(*shader, dev, "DenoiserShadowsClassificationCS" + getPermutationShadow(0, fp16, wave64));
 			break;
 		}
 		case FFX_DENOISER_PASS_FILTER_SOFT_SHADOWS_0:
@@ -794,24 +826,7 @@ namespace ZE::GFX::External::FFX
 			std::memcpy(&shaderBlob, &blob, sizeof(FfxShaderBlob));
 
 			if (shader)
-			{
-				auto getPermutation = [](U8 filterPass, bool fp16, bool wave64) -> std::string
-					{
-						std::string suffix = "";
-						if (filterPass || fp16 || wave64)
-						{
-							suffix = '_';
-							if (filterPass)
-								suffix += filterPass == 1 ? "1" : "2";
-							if (fp16)
-								suffix += "H";
-							if (wave64)
-								suffix += "W";
-						}
-						return suffix;
-					};
-				return InitShader(*shader, dev, "DenoiserShadowsFilterCS" + getPermutation(Utils::SafeCast<U8>(pass) - FFX_DENOISER_PASS_FILTER_SOFT_SHADOWS_0, fp16, wave64));
-			}
+				return InitShader(*shader, dev, "DenoiserShadowsFilterCS" + getPermutationShadow(Utils::SafeCast<U8>(pass) - FFX_DENOISER_PASS_FILTER_SOFT_SHADOWS_0, fp16, wave64));
 			break;
 		}
 		case FFX_DENOISER_PASS_REPROJECT_REFLECTIONS:
@@ -1753,6 +1768,23 @@ namespace ZE::GFX::External::FFX
 
 		const bool fp16 = permutationOptions & SSSR_SHADER_PERMUTATION_ALLOW_FP16;
 		const bool wave64 = permutationOptions & SSSR_SHADER_PERMUTATION_FORCE_WAVE64;
+		const bool inverted = permutationOptions & SSSR_SHADER_PERMUTATION_DEPTH_INVERTED;
+
+		auto getPermutation = [](bool depthInverted, bool fp16, bool wave64) -> std::string
+			{
+				std::string suffix = "";
+				if (depthInverted || fp16 || wave64)
+				{
+					suffix = '_';
+					if (depthInverted)
+						suffix += 'I';
+					if (fp16)
+						suffix += 'H';
+					if (wave64)
+						suffix += 'W';
+				}
+				return suffix;
+			};
 
 		switch (pass)
 		{
@@ -1777,7 +1809,7 @@ namespace ZE::GFX::External::FFX
 			std::memcpy(&shaderBlob, &BLOB, sizeof(FfxShaderBlob));
 
 			if (shader)
-				return InitShader(*shader, dev, "SSSRDepthDownsampleCS" + GetGeneralPermutation(fp16, false));
+				return InitShader(*shader, dev, "SSSRDepthDownsampleCS" + getPermutation(inverted, fp16, false));
 			break;
 		}
 		case FFX_SSSR_PASS_CLASSIFY_TILES:
@@ -1866,7 +1898,7 @@ namespace ZE::GFX::External::FFX
 			std::memcpy(&shaderBlob, &BLOB, sizeof(FfxShaderBlob));
 
 			if (shader)
-				return InitShader(*shader, dev, "SSSRIntersectCS" + GetGeneralPermutation(false, wave64));
+				return InitShader(*shader, dev, "SSSRIntersectCS" + getPermutation(inverted, false, wave64));
 			break;
 		}
 		default:

@@ -3,6 +3,7 @@
 #else
 #	define ZE_DENOISER_SHADOWS_2_CB_RANGE 4
 #endif
+#define _ZE_FORCE_FFX_WAVE
 #include "CB/ConstantsDenoiserShadows2.hlsli"
 #include "GBufferUtils.hlsli"
 
@@ -50,7 +51,11 @@ UAV2D(output, unorm FfxFloat32x4, 1, 1);
 
 void StoreFilterOutput(const in FfxUInt32x2 coord, const in FfxFloat32 val)
 {
+#ifdef _ZE_COMPILER_FXC
+	ua_output[coord] = FfxFloat32x4(val, 0.0f, 0.0f, 0.0f);
+#else
 	ua_output[coord].x = val;
+#endif
 }
 
 // Stubs not used in this shader version

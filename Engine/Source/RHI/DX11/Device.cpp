@@ -246,7 +246,7 @@ namespace ZE::RHI::DX11
 		caps.MaxRenderTargets = D3D11_SIMULTANEOUS_RENDER_TARGET_COUNT;
 		caps.RtTier = GFX::RayTracingTier::None;
 		caps.Support.SSSR = false;
-		caps.Support.DOF = vendor == GFX::VendorGPU::Nvidia || vendor == GFX::VendorGPU::AMD;
+		caps.Support.DOF = (vendor == GFX::VendorGPU::Nvidia || vendor == GFX::VendorGPU::AMD) && IsHwExtensionPresent();
 		caps.Support.PIX = false;
 		caps.Support.AsyncQueue = false;
 		caps.Support.IndexBufferU8 = false;

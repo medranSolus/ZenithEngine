@@ -1,4 +1,5 @@
 #define ZE_DENOISER_SHADOWS_1_CB_RANGE 10
+#define _ZE_FORCE_FFX_WAVE
 #include "CB/ConstantsDenoiserShadows1.hlsli"
 #include "GBufferUtils.hlsli"
 

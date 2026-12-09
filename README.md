@@ -58,10 +58,18 @@ Additional list of in-code TODO actions is located [here](Doc/TODO.md) for purpo
 |:---:|:---:|:---:|:---:|
 | SSSR | :x: | :white_check_mark: | TBD |
 | FFX FSR | :x: | :white_check_mark: | :x: |
-| XeSS | :white_check_mark: * | :white_check_mark: | TBD |
+| XeSS | :white_check_mark: <sup>[1]</sup> | :white_check_mark: | TBD |
 | HBAO+ | :white_check_mark: | :white_check_mark: | :x: |
+| DOF | :white_check_mark: <sup>[2]</sup> | :white_check_mark: | TBD |
+| Lens Effect | :white_check_mark: | :white_check_mark: | TBD |
 
-**Intel GPUs only*
+<small>
+
+1. *Intel GPUs only.*
+2. *AMD and Nvidia GPUs only.*
+
+</small>
+
 
 ## License
 

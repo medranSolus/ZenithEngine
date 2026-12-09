@@ -55,13 +55,16 @@ add_shader_permutation("DenoiserReflectionsResolveCS" "_ZE_PREFER_WAVE64:W")
 
 add_shader_permutation("DenoiserShadowsClassificationCS" "_ZE_HALF_PRECISION:H")
 add_shader_permutation("DenoiserShadowsClassificationCS" "_ZE_PREFER_WAVE64:W")
+add_shader_permutation_rhi("DenoiserShadowsClassificationCS" "_ZE_GPU_AMD:A|_ZE_GPU_NV:V" "DX11")
 
 add_shader_permutation("DenoiserShadowsFilterCS" "ZE_DENOISER_SHADOWS_FILTER_METHOD=DenoiserShadowsFilterPass1:1|ZE_DENOISER_SHADOWS_FILTER_METHOD=DenoiserShadowsFilterPass2:2")
 add_shader_permutation("DenoiserShadowsFilterCS" "_ZE_HALF_PRECISION:H")
 add_shader_permutation("DenoiserShadowsFilterCS" "_ZE_PREFER_WAVE64:W")
+add_shader_permutation_rhi("DenoiserShadowsFilterCS" "_ZE_GPU_AMD:A|_ZE_GPU_NV:V" "DX11")
 
 add_shader_permutation("DenoiserShadowsPrepareMaskCS" "_ZE_HALF_PRECISION:H")
 add_shader_permutation("DenoiserShadowsPrepareMaskCS" "_ZE_PREFER_WAVE64:W")
+add_shader_permutation_rhi("DenoiserShadowsPrepareMaskCS" "_ZE_GPU_AMD:A|_ZE_GPU_NV:V" "DX11")
 
 # DOF
 add_shader_permutation("DOFBlurCS" "FFX_DOF_OPTION_MAX_RING_MERGE_LOG=1:M")
@@ -177,9 +180,12 @@ add_shader_permutation("LPMFilterCS" "_ZE_PREFER_WAVE64:W")
 add_shader_permutation("SSSRClassifyTilesCS" "_ZE_HALF_PRECISION:H")
 add_shader_permutation("SSSRClassifyTilesCS" "_ZE_PREFER_WAVE64:W")
 
+add_shader_permutation("SSSRDepthDownsampleCS" "FFX_SSSR_OPTION_INVERTED_DEPTH=1:I")
 add_shader_permutation("SSSRDepthDownsampleCS" "_ZE_HALF_PRECISION:H")
 
+add_shader_permutation("SSSRIntersectCS" "FFX_SSSR_OPTION_INVERTED_DEPTH=1:I")
 add_shader_permutation("SSSRIntersectCS" "_ZE_PREFER_WAVE64:W")
+
 add_shader_permutation("SSSRPrepareIndirectCS" "_ZE_PREFER_WAVE64:W")
 add_shader_permutation("SSSRPrepareNoiseCS" "_ZE_PREFER_WAVE64:W")
 

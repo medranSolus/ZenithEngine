@@ -1,4 +1,5 @@
 #define ZE_DENOISER_SHADOWS_0_CB_RANGE 2
+#define _ZE_FORCE_FFX_WAVE
 #include "CB/ConstantsDenoiserShadows0.hlsli"
 #define TILE_SIZE_X 8
 #define TILE_SIZE_Y 4

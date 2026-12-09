@@ -123,9 +123,44 @@ float WaveReadLaneFirst(const in float expr)
 	return AmdDxExtShaderIntrinsics_ReadfirstlaneF(expr);
 }
 
+float2 WaveReadLaneFirst(const in float2 expr)
+{
+	return float2(WaveReadLaneFirst(expr.x), WaveReadLaneFirst(expr.y));
+}
+
+float3 WaveReadLaneFirst(const in float3 expr)
+{
+	return float3(WaveReadLaneFirst(expr.xy), WaveReadLaneFirst(expr.z));
+}
+
+float4 WaveReadLaneFirst(const in float4 expr)
+{
+	return float4(WaveReadLaneFirst(expr.xy), WaveReadLaneFirst(expr.zw));
+}
+
 uint WaveReadLaneFirst(const in uint expr)
 {
 	return AmdDxExtShaderIntrinsics_ReadfirstlaneU(expr);
+}
+
+uint2 WaveReadLaneFirst(const in uint2 expr)
+{
+	return uint2(WaveReadLaneFirst(expr.x), WaveReadLaneFirst(expr.y));
+}
+
+uint3 WaveReadLaneFirst(const in uint3 expr)
+{
+	return uint3(WaveReadLaneFirst(expr.xy), WaveReadLaneFirst(expr.z));
+}
+
+uint4 WaveReadLaneFirst(const in uint4 expr)
+{
+	return uint4(WaveReadLaneFirst(expr.xy), WaveReadLaneFirst(expr.zw));
+}
+
+bool WaveReadLaneFirst(const in bool expr)
+{
+	return bool(AmdDxExtShaderIntrinsics_ReadfirstlaneU(uint(expr)));
 }
 
 float WaveReadLaneAt(const in float expr, const in uint laneIndex)
@@ -168,6 +203,11 @@ uint4 WaveReadLaneAt(const in uint4 expr, const in uint laneIndex)
 	return uint4(WaveReadLaneAt(expr.xy, laneIndex), WaveReadLaneAt(expr.zw, laneIndex));
 }
 
+bool WaveReadLaneAt(const in bool expr, const in uint laneIndex)
+{
+	return bool(AmdDxExtShaderIntrinsics_ReadlaneU(uint(expr), laneIndex));
+}
+
 // Intrinsics depending on others
 
 float QuadReadAcrossDiagonal(const in float localValue)
@@ -197,7 +237,17 @@ float QuadReadAcrossX(const in float localValue)
     return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 1U);
 }
 
+float2 QuadReadAcrossX(const in float2 localValue)
+{
+    return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 1U);
+}
+
 uint QuadReadAcrossX(const in uint localValue)
+{
+    return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 1U);
+}
+
+uint2 QuadReadAcrossX(const in uint2 localValue)
 {
     return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 1U);
 }
@@ -207,7 +257,17 @@ float QuadReadAcrossY(const in float localValue)
     return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 2U);
 }
 
+float2 QuadReadAcrossY(const in float2 localValue)
+{
+    return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 2U);
+}
+
 uint QuadReadAcrossY(const in uint localValue)
+{
+    return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 2U);
+}
+
+uint2 QuadReadAcrossY(const in uint2 localValue)
 {
     return WaveReadLaneAt(localValue, WaveGetLaneIndex() ^ 2U);
 }
@@ -248,9 +308,19 @@ float QuadReadAcrossX(const in float localValue)
     return asfloat(NvShflXor(asint(localValue), 1));
 }
 
+float2 QuadReadAcrossX(const in float2 localValue)
+{
+    return float2(QuadReadAcrossX(localValue.x), QuadReadAcrossX(localValue.y));
+}
+
 uint QuadReadAcrossX(const in uint localValue)
 {
     return asuint(NvShflXor(asint(localValue), 1));
+}
+
+uint2 QuadReadAcrossX(const in uint2 localValue)
+{
+    return uint2(QuadReadAcrossX(localValue.x), QuadReadAcrossX(localValue.y));
 }
 
 float QuadReadAcrossY(const in float localValue)
@@ -258,9 +328,19 @@ float QuadReadAcrossY(const in float localValue)
     return asfloat(NvShflXor(asint(localValue), 2));
 }
 
+float2 QuadReadAcrossY(const in float2 localValue)
+{
+    return float2(QuadReadAcrossY(localValue.x), QuadReadAcrossY(localValue.y));
+}
+
 uint QuadReadAcrossY(const in uint localValue)
 {
     return asuint(NvShflXor(asint(localValue), 2));
+}
+
+uint2 QuadReadAcrossY(const in uint2 localValue)
+{
+    return uint2(QuadReadAcrossY(localValue.x), QuadReadAcrossY(localValue.y));
 }
 
 uint WaveActiveBitAnd(const in uint expr)
@@ -387,10 +467,52 @@ float WaveReadLaneFirst(const in float expr)
 	return asfloat(NvShfl(asint(expr), firstLane));
 }
 
+float2 WaveReadLaneFirst(const in float2 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asfloat(NvShfl(asint(expr), firstLane));
+}
+
+float3 WaveReadLaneFirst(const in float3 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asfloat(int3(NvShfl(asint(expr.xy), firstLane), NvShfl(asint(expr.z), firstLane)));
+}
+
+float4 WaveReadLaneFirst(const in float4 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asfloat(NvShfl(asint(expr), firstLane));
+}
+
 uint WaveReadLaneFirst(const in uint expr)
 {
     uint firstLane = firstbitlow(NvBallot(true));
 	return asuint(NvShfl(asint(expr), firstLane));
+}
+
+uint2 WaveReadLaneFirst(const in uint2 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asuint(NvShfl(asint(expr), firstLane));
+}
+
+uint3 WaveReadLaneFirst(const in uint3 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asuint(int3(NvShfl(asint(expr.xy), firstLane), NvShfl(asint(expr.z), firstLane)));
+}
+
+uint4 WaveReadLaneFirst(const in uint4 expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return asuint(NvShfl(asint(expr), firstLane));
+}
+
+bool WaveReadLaneFirst(const in bool expr)
+{
+    uint firstLane = firstbitlow(NvBallot(true));
+	return bool(NvShfl(int(expr), firstLane));
 }
 
 float WaveReadLaneAt(const in float expr, const in uint laneIndex)
@@ -431,6 +553,11 @@ uint3 WaveReadLaneAt(const in uint3 expr, const in uint laneIndex)
 uint4 WaveReadLaneAt(const in uint4 expr, const in uint laneIndex)
 {
 	return asuint(NvShfl(asint(expr), laneIndex));
+}
+
+bool WaveReadLaneAt(const in bool expr, const in uint laneIndex)
+{
+	return bool(NvShfl(int(expr), laneIndex));
 }
 
 // Intrinsics depending on others
@@ -546,7 +673,17 @@ float QuadReadAcrossX(const in float localValue)
     return 0.0f;
 }
 
+float2 QuadReadAcrossX(const in float2 localValue)
+{
+    return 0.0f;
+}
+
 uint QuadReadAcrossX(const in uint localValue)
+{
+    return 0;
+}
+
+uint2 QuadReadAcrossX(const in uint2 localValue)
 {
     return 0;
 }
@@ -556,7 +693,17 @@ float QuadReadAcrossY(const in float localValue)
     return 0.0f;
 }
 
+float2 QuadReadAcrossY(const in float2 localValue)
+{
+    return 0.0f;
+}
+
 uint QuadReadAcrossY(const in uint localValue)
+{
+    return 0;
+}
+
+uint2 QuadReadAcrossY(const in uint2 localValue)
 {
     return 0;
 }
@@ -681,9 +828,44 @@ float WaveReadLaneFirst(const in float expr)
 	return 0.0f;
 }
 
+float2 WaveReadLaneFirst(const in float2 expr)
+{
+	return 0.0f;
+}
+
+float3 WaveReadLaneFirst(const in float3 expr)
+{
+	return 0.0f;
+}
+
+float4 WaveReadLaneFirst(const in float4 expr)
+{
+	return 0.0f;
+}
+
 uint WaveReadLaneFirst(const in uint expr)
 {
 	return 0;
+}
+
+uint2 WaveReadLaneFirst(const in uint2 expr)
+{
+	return 0;
+}
+
+uint3 WaveReadLaneFirst(const in uint3 expr)
+{
+	return 0;
+}
+
+uint4 WaveReadLaneFirst(const in uint4 expr)
+{
+	return 0;
+}
+
+bool WaveReadLaneFirst(const in bool expr)
+{
+	return false;
 }
 
 float WaveReadLaneAt(const in float expr, const in uint laneIndex)
@@ -724,6 +906,11 @@ uint3 WaveReadLaneAt(const in uint3 expr, const in uint laneIndex)
 uint4 WaveReadLaneAt(const in uint4 expr, const in uint laneIndex)
 {
 	return 0;
+}
+
+bool WaveReadLaneAt(const in bool expr, const in uint laneIndex)
+{
+	return false;
 }
 #	endif
 

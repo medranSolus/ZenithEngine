@@ -3,8 +3,8 @@
 #else
 #	define ZE_DOF_CB_RANGE 6
 #endif
+#define _ZE_FORCE_FFX_WAVE
 #include "CB/ConstantsDOF.hlsli"
-#include "WaveOpsEmulation.hlsli"
 
 UAV2D(colorOutput, float4, 0, 0);
 UAV2D(near, FfxHalfOpt4, 1, 1);

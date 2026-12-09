@@ -15,12 +15,15 @@
 #else
 #	define ZE_CS_WAVE64
 #endif
+// If forcing wave ops then providing a fallback for SM < 6.0
+#ifdef _ZE_FORCE_FFX_WAVE
+#	include "WaveOpsEmulation.hlsli"
+#elif ZE_HLSL_SHADER_MODEL < 60
 // No WaveReadLaneAt() function present below SM6.0
-#if ZE_HLSL_SHADER_MODEL < 60
 #	define FFX_SPD_NO_WAVE_OPERATIONS 1
 #endif
 // Wave operations only available for SM6.6+
-#if ZE_HLSL_SHADER_MODEL >= 66
+#if ZE_HLSL_SHADER_MODEL >= 66 || defined(_ZE_FORCE_FFX_WAVE)
 #	define FFX_WAVE 1
 #endif
 
@@ -51,7 +54,6 @@
 #   define FFX_FSR3UPSCALER_OPTION_REPROJECT_USE_LANCZOS_TYPE 0
 #endif
 
-#define FFX_SSSR_OPTION_INVERTED_DEPTH 1
 // Upsample currently always uses approximation
 #define FFX_FSR2_OPTION_UPSAMPLE_USE_LANCZOS_TYPE 2
 #define FFX_FSR3UPSCALER_OPTION_UPSAMPLE_USE_LANCZOS_TYPE 2
