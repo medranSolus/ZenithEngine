@@ -43,10 +43,18 @@ namespace ZE::AHI::OpenAL
 
 	// Extensions function pointers loaded at runtime (only used ones)
 #pragma region Extension functions
+	// AL_EXT_debug
 	extern LPALDEBUGMESSAGECALLBACKEXT alDebugMessageCallbackEXT;
 	extern LPALOBJECTLABELEXT alObjectLabelEXT;
+	// AL_EXT_STATIC_BUFFER
 	extern PFNALBUFFERDATASTATICPROC alBufferDataStatic;
-	extern LPALEVENTCONTROLSOFT alEventControlSOFT;
+	// AL_SOFT_events
 	extern LPALEVENTCALLBACKSOFT alEventCallbackSOFT;
+	extern LPALEVENTCONTROLSOFT alEventControlSOFT;
+	// ALC_EXT_EFX
+	extern LPALAUXILIARYEFFECTSLOTF alAuxiliaryEffectSlotf;
+	extern LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti;
+	extern LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots;
+	extern LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots;
 #pragma endregion
 }

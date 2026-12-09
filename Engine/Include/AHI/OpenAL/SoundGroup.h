@@ -9,17 +9,19 @@ namespace ZE::AHI::OpenAL
 {
 	class SoundGroup final
 	{
+		Move<ALuint, UINT_MAX> effectSlot;
 
 	public:
 		SoundGroup() = default;
 		ZE_CLASS_MOVE(SoundGroup);
-		~SoundGroup() = default;
+		~SoundGroup();
 
 		static Expected<SoundGroup> Create(SFX::Device& dev, U32 sampleRate, const SFX::SoundGroup* outputGroup) noexcept;
 
-		Status SetVolume(float decibels) noexcept { return {}; }
+		Status SetVolume(float decibels) noexcept { alAuxiliaryEffectSlotf(effectSlot, AL_EFFECTSLOT_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
 
 		// Audio API Internal
 
+		constexpr ALuint GetEffectSlot() const noexcept { return effectSlot; }
 	};
 }

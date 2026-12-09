@@ -4,11 +4,19 @@
 namespace ZE::AHI::OpenAL
 {
 #pragma region Extension functions
+	// AL_EXT_debug
 	LPALDEBUGMESSAGECALLBACKEXT alDebugMessageCallbackEXT = nullptr;
 	LPALOBJECTLABELEXT alObjectLabelEXT = nullptr;
+	// AL_EXT_STATIC_BUFFER
 	PFNALBUFFERDATASTATICPROC alBufferDataStatic = nullptr;
-	LPALEVENTCONTROLSOFT alEventControlSOFT = nullptr;
+	// AL_SOFT_events
 	LPALEVENTCALLBACKSOFT alEventCallbackSOFT = nullptr;
+	LPALEVENTCONTROLSOFT alEventControlSOFT = nullptr;
+	// ALC_EXT_EFX
+	LPALAUXILIARYEFFECTSLOTF alAuxiliaryEffectSlotf = nullptr;
+	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = nullptr;
+	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = nullptr;
+	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = nullptr;
 
 	void LoadExtensions(Device& dev) noexcept
 	{
@@ -23,8 +31,15 @@ namespace ZE::AHI::OpenAL
 		}
 		if (dev.IsExtensionSupported("AL_SOFT_events"))
 		{
-			alEventControlSOFT = reinterpret_cast<LPALEVENTCONTROLSOFT>(alGetProcAddress("alEventControlSOFT"));
 			alEventCallbackSOFT = reinterpret_cast<LPALEVENTCALLBACKSOFT>(alGetProcAddress("alEventCallbackSOFT"));
+			alEventControlSOFT = reinterpret_cast<LPALEVENTCONTROLSOFT>(alGetProcAddress("alEventControlSOFT"));
+		}
+		if (dev.IsExtensionSupported(ALC_EXT_EFX_NAME))
+		{
+			alAuxiliaryEffectSlotf = reinterpret_cast<LPALAUXILIARYEFFECTSLOTF>(alGetProcAddress("alAuxiliaryEffectSlotf"));
+			alAuxiliaryEffectSloti = reinterpret_cast<LPALAUXILIARYEFFECTSLOTI>(alGetProcAddress("alAuxiliaryEffectSloti"));
+			alDeleteAuxiliaryEffectSlots = reinterpret_cast<LPALDELETEAUXILIARYEFFECTSLOTS>(alGetProcAddress("alDeleteAuxiliaryEffectSlots"));
+			alGenAuxiliaryEffectSlots = reinterpret_cast<LPALGENAUXILIARYEFFECTSLOTS>(alGetProcAddress("alGenAuxiliaryEffectSlots"));
 		}
 	}
 #pragma endregion
