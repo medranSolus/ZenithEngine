@@ -709,6 +709,12 @@ Status App::Init(const CmdParser& params) noexcept
 	ZE_CODE_RET_FAILED(engine.Init(engineParams));
 	engine.ImGui().SetFont(ZE_GET_ASSET_PATH("Fonts/Arial.ttf"), 14.0f);
 
+	// Create basic sound groups for controls
+	ZE_EXPECT_RET_FAILED_CODE(engine.Sfx().GetSoundGroups().emplace_back(), SFX::SoundGroup::Create(engine.Sfx().GetDevice()));
+	ZE_EXPECT_RET_FAILED_CODE(engine.Sfx().GetSoundGroups().emplace_back(), SFX::SoundGroup::Create(engine.Sfx().GetDevice()));
+	engine.Sfx().AddGroupName(0, "Ambient");
+	engine.Sfx().AddGroupName(1, "3D Scene");
+
 	// Quick macro for just loading objects without needing their results besides error codes check
 #define ZE_LOAD_CHECK(call) do { auto __exp = (call); if (!__exp) { ZE_CODE_RET_FAILED(__exp.error()); } } while(false)
 

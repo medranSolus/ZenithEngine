@@ -53,7 +53,7 @@ namespace ZE
 		Settings::RenderSize = GFX::CalculateRenderSize(dev, Settings::DisplaySize, Settings::GfxConfig.GetCurrentUpscaler(), UINT32_MAX);
 
 		ZE_EXPECT_RET_FAILED_CODE(assets, Data::AssetsStreamer::Create(dev, params.VertexLayout));
-		ZE_EXPECT_RET_FAILED_CODE(audioDev, SFX::Device::Create());
+		ZE_EXPECT_RET_FAILED_CODE(audio, SFX::Audio::Create());
 
 		if (params.CustomRendererDesc)
 		{
@@ -260,14 +260,7 @@ namespace ZE
 
 				if (ImGui::CollapsingHeader("Audio"))
 				{
-					float decibelsGain = audioDev.GetVolume();
-					if (GUI::InputClamp(-60.0f, FLT_MAX, decibelsGain,
-						ImGui::InputFloat("Master volume [dB]", &decibelsGain, 1.0f, 10.0f, "%.2f")))
-					{
-						ZE_CODE_RET_FAILED(audioDev.SetVolume(decibelsGain));
-					}
-					if (ImGui::IsItemHovered())
-						ImGui::SetTooltip("Represents the gain change relative to the original sound level");
+					ZE_CODE_RET_FAILED(audio.ShowDebugUI());
 					ImGui::NewLine();
 				}
 

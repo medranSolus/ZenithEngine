@@ -2,7 +2,7 @@
 #include "GFX/Pipeline/RenderGraph.h"
 #include "GUI/ImGuiManager.h"
 #include "StartupConfig.h"
-#include "SFX/Device.h"
+#include "SFX/Audio.h"
 
 namespace ZE
 {
@@ -29,7 +29,7 @@ namespace ZE
 		GFX::Pipeline::RenderGraph renderGraph;
 		Data::AssetsStreamer assets;
 		std::bitset<Flags::Count> flags = 0;
-		SFX::Device audioDev;
+		SFX::Audio audio;
 
 		Expected<bool> UploadSync();
 
@@ -39,7 +39,7 @@ namespace ZE
 		virtual ~Engine();
 
 		constexpr GFX::Graphics& Gfx() noexcept { return graphics; }
-		constexpr SFX::Device& Sfx() noexcept { return audioDev; }
+		constexpr SFX::Audio& Sfx() noexcept { return audio; }
 		constexpr GUI::ImGuiManager& ImGui() noexcept { return imgui; }
 		constexpr Window::MainWindow& Window() noexcept { return window; }
 		constexpr GFX::Pipeline::RenderGraph& RenderGraph() noexcept { return renderGraph; }

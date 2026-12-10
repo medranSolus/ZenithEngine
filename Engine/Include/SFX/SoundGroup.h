@@ -19,7 +19,7 @@ namespace ZE::SFX
 		ZE_CLASS_MOVE(SoundGroup);
 		~SoundGroup() = default;
 
-		static Expected<SoundGroup> Create(Device& dev, U32 sampleRate, const SoundGroup* outputGroup = nullptr) noexcept { ZE_AHI_BACKEND_CREATE(SoundGroup, dev, sampleRate, outputGroup); }
+		static Expected<SoundGroup> Create(Device& dev, U32 sampleRate = 0, const SoundGroup* outputGroup = nullptr) noexcept { ZE_AHI_BACKEND_CREATE(SoundGroup, dev, sampleRate, outputGroup); }
 		ZE_AHI_BACKEND_GET(SoundGroup);
 
 		// Main Audio API
