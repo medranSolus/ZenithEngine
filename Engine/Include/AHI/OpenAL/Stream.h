@@ -34,6 +34,9 @@ namespace ZE::AHI::OpenAL
 
 		static Expected<Stream> Create(SFX::Device& dev, const SFX::StreamDesc& desc) noexcept;
 
+		float GetVolume() noexcept { float gain = 0.0f; alGetSourcef(source, AL_GAIN, &gain); return GetDecibelsLevel(gain); }
+		float GetPitch() noexcept { float pitch = 0.0f; alGetSourcef(source, AL_PITCH, &pitch); return GetSemitonesLevel(pitch); }
+
 		Status SetVolume(float decibels, bool atomic) noexcept { alSourcef(source, AL_GAIN, GetGainLevel(decibels)); ZE_AL_RET_FAILED(); return {}; }
 		Status SetPitch(float semitones, bool atomic) noexcept { alSourcef(source, AL_PITCH, GetPitchLevel(semitones)); ZE_AL_RET_FAILED(); return {}; }
 

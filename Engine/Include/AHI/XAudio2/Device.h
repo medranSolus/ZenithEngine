@@ -23,6 +23,8 @@ namespace ZE::AHI::XAudio2
 		Status StartAtomicUpdate() const noexcept { return {}; }
 		Status EndAtomicUpdate() const noexcept { return ZE_XA2_ERROR(device->CommitChanges(DEFERRED_OPERATION_SET)); }
 
+		float GetVolume() noexcept;
+
 		// Audio API Internal
 
 		constexpr IXAudio2* GetDevice() const noexcept { return device.Get(); }

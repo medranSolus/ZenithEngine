@@ -53,4 +53,18 @@ namespace ZE::AHI::XAudio2
 		ZE_XA2_RET_FAILED(sourceVoice->FlushSourceBuffers());
 		return {};
 	}
+
+	float Track::GetVolume() noexcept
+	{
+		float volume = 0.0f;
+		sourceVoice->GetVolume(&volume);
+		return GetDecibelsLevel(volume);
+	}
+
+	float Track::GetPitch() noexcept
+	{
+		float pitch = 0.0f;
+		sourceVoice->GetFrequencyRatio(&pitch);
+		return GetSemitonesLevel(pitch);
+	}
 }

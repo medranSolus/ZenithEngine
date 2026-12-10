@@ -32,8 +32,12 @@ namespace ZE::AHI::XAudio2
 	constexpr U32 ComputeSampleRate(U32 sampleRate) noexcept;
 	// Get correct volume level accepted by XAudio2
 	constexpr float GetVolumeLevel(float decibels) noexcept;
+	// Get decibels from volume level of XAudio2
+	constexpr float GetDecibelsLevel(float volumeLevel) noexcept;
 	// Get correct pitch level accepted by XAudio2
 	constexpr float GetPitchLevel(float semitones) noexcept;
+	// Get semitones from pitch level of XAudio2
+	constexpr float GetSemitonesLevel(float pitchLevel) noexcept;
 
 	// Common point for creating source voice
 	Expected<IXAudio2SourceVoice*> CreateSourceVoice(IXAudio2* dev, const SFX::AudioDesc& desc, IXAudio2SubmixVoice* voiceGroup, IXAudio2VoiceCallback* callback = nullptr) noexcept;
@@ -50,9 +54,20 @@ namespace ZE::AHI::XAudio2
 		return Math::Clamp(XAudio2DecibelsToAmplitudeRatio(decibels), -XAUDIO2_MAX_VOLUME_LEVEL, XAUDIO2_MAX_VOLUME_LEVEL);
 	}
 
+	constexpr float GetDecibelsLevel(float volumeLevel) noexcept
+	{
+		return XAudio2AmplitudeRatioToDecibels(Math::Clamp(volumeLevel, -XAUDIO2_MAX_VOLUME_LEVEL, XAUDIO2_MAX_VOLUME_LEVEL));
+	}
+
 	constexpr float GetPitchLevel(float semitones) noexcept
 	{
 		return Math::Clamp(XAudio2SemitonesToFrequencyRatio(semitones), XAUDIO2_MIN_FREQ_RATIO, XAUDIO2_MAX_FREQ_RATIO);
+	}
+
+	constexpr float GetSemitonesLevel(float pitchLevel) noexcept
+	{
+		// +/- 10 octaves (120 semitones)
+		return XAudio2FrequencyRatioToSemitones(Math::Clamp(pitchLevel, XAUDIO2_MIN_FREQ_RATIO, XAUDIO2_MAX_FREQ_RATIO));
 	}
 #pragma endregion
 }

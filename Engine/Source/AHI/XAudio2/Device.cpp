@@ -28,6 +28,13 @@ namespace ZE::AHI::XAudio2
 		return dev;
 	}
 
+	float Device::GetVolume() noexcept
+	{
+		float volume = 0.0f;
+		masterVoice->GetVolume(&volume);
+		return GetDecibelsLevel(volume);
+	}
+
 	U32 Device::GetSampleRate() noexcept
 	{
 		XAUDIO2_VOICE_DETAILS details = {};

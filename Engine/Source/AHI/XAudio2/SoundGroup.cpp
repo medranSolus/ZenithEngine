@@ -19,4 +19,11 @@ namespace ZE::AHI::XAudio2
 			sampleRate, 0, group.processingStage, outputGroup ? &sendList : nullptr, nullptr));
 		return group;
 	}
+
+	float SoundGroup::GetVolume() noexcept
+	{
+		float volume = 0.0f;
+		submixVoice->GetVolume(&volume);
+		return GetDecibelsLevel(volume);
+	}
 }

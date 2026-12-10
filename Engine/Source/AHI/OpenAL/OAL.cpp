@@ -17,6 +17,7 @@ namespace ZE::AHI::OpenAL
 	LPALAUXILIARYEFFECTSLOTI alAuxiliaryEffectSloti = nullptr;
 	LPALDELETEAUXILIARYEFFECTSLOTS alDeleteAuxiliaryEffectSlots = nullptr;
 	LPALGENAUXILIARYEFFECTSLOTS alGenAuxiliaryEffectSlots = nullptr;
+	LPALGETAUXILIARYEFFECTSLOTF alGetAuxiliaryEffectSlotf = nullptr;
 	// AL_SOFT_deferred_updates
 	LPALDEFERUPDATESSOFT alDeferUpdatesSOFT = nullptr;
 	LPALPROCESSUPDATESSOFT alProcessUpdatesSOFT = nullptr;
@@ -46,6 +47,7 @@ namespace ZE::AHI::OpenAL
 			alAuxiliaryEffectSloti = reinterpret_cast<LPALAUXILIARYEFFECTSLOTI>(alGetProcAddress("alAuxiliaryEffectSloti"));
 			alDeleteAuxiliaryEffectSlots = reinterpret_cast<LPALDELETEAUXILIARYEFFECTSLOTS>(alGetProcAddress("alDeleteAuxiliaryEffectSlots"));
 			alGenAuxiliaryEffectSlots = reinterpret_cast<LPALGENAUXILIARYEFFECTSLOTS>(alGetProcAddress("alGenAuxiliaryEffectSlots"));
+			alGetAuxiliaryEffectSlotf = reinterpret_cast<LPALGETAUXILIARYEFFECTSLOTF>(alGetProcAddress("alGetAuxiliaryEffectSlotf"));
 		}
 		if (dev.IsExtensionSupported("AL_SOFT_deferred_updates"))
 		{

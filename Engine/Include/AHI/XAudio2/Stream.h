@@ -60,5 +60,8 @@ namespace ZE::AHI::XAudio2
 		bool IsLooping() const noexcept { ZE_ASSERT(data, "Not initialized!"); return data->EnableLoop; }
 
 		Task<Status> ResetPosition(bool autoPlay, bool enableLoop) noexcept;
+
+		float GetVolume() noexcept;
+		float GetPitch() noexcept;
 	};
 }

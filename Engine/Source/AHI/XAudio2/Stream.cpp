@@ -177,4 +177,22 @@ namespace ZE::AHI::XAudio2
 		ZE_CODE_RET_FAILED_CORO(SubmitInitialBuffers());
 		co_return autoPlay ? Resume() : Status{};
 	}
+
+	float Stream::GetVolume() noexcept
+	{
+		ZE_ASSERT(data, "Not initialized!");
+
+		float volume = 0.0f;
+		data->SourceVoice->GetVolume(&volume);
+		return GetDecibelsLevel(volume);
+	}
+
+	float Stream::GetPitch() noexcept
+	{
+		ZE_ASSERT(data, "Not initialized!");
+
+		float pitch = 0.0f;
+		data->SourceVoice->GetFrequencyRatio(&pitch);
+		return GetSemitonesLevel(pitch);
+	}
 }

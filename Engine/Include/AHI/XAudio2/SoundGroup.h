@@ -21,6 +21,8 @@ namespace ZE::AHI::XAudio2
 
 		Status SetVolume(float decibels, bool atomic) noexcept { return ZE_XA2_ERROR(submixVoice->SetVolume(GetVolumeLevel(decibels), atomic ? DEFERRED_OPERATION_SET : XAUDIO2_COMMIT_NOW)); }
 
+		float GetVolume() noexcept;
+
 		// Audio API Internal
 
 		constexpr IXAudio2SubmixVoice* GetVoice() const noexcept { return submixVoice; }

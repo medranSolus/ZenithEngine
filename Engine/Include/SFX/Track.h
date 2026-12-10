@@ -24,6 +24,9 @@ namespace ZE::SFX
 
 		// Main Audio API
 
+		constexpr float GetVolume() noexcept { ZE_AHI_BACKEND_CALL_RET(GetVolume); }
+		constexpr float GetPitch() noexcept { ZE_AHI_BACKEND_CALL_RET(GetPitch); }
+
 		Status SetVolume(float decibels, bool atomic = false) noexcept { ZE_AHI_BACKEND_CALL_RET(SetVolume, decibels, atomic); }
 		Status SetPitch(float semitones, bool atomic = false) noexcept { ZE_AHI_BACKEND_CALL_RET(SetPitch, semitones, atomic); }
 

@@ -25,5 +25,8 @@ namespace ZE::AHI::XAudio2
 
 		Status Play(U32 loopCount) noexcept;
 		Status Stop() noexcept;
+
+		float GetVolume() noexcept;
+		float GetPitch() noexcept;
 	};
 }
