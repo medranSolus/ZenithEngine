@@ -262,10 +262,12 @@ namespace ZE
 				{
 					float decibelsGain = audioDev.GetVolume();
 					if (GUI::InputClamp(-60.0f, FLT_MAX, decibelsGain,
-						ImGui::InputFloat("Master volume [dB]", &decibelsGain, 1.0f, 10.0f)))
+						ImGui::InputFloat("Master volume [dB]", &decibelsGain, 1.0f, 10.0f, "%.2f")))
 					{
 						ZE_CODE_RET_FAILED(audioDev.SetVolume(decibelsGain));
 					}
+					if (ImGui::IsItemHovered())
+						ImGui::SetTooltip("Represents the gain change relative to the original sound level");
 					ImGui::NewLine();
 				}
 
