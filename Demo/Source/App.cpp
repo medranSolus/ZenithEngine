@@ -707,8 +707,6 @@ Status App::Init(const CmdParser& params) noexcept
 		engineParams.CoreRendererParams.SkyboxSource.InitSingleFileCubemap(ZE_GET_ASSET_PATH("Skybox/satara_night_no_lamps_4k.dds"));
 	}
 	ZE_CODE_RET_FAILED(engine.Init(engineParams));
-
-	engine.ImGui().SetFont("Fonts/Arial.ttf", 14.0f);
 	engine.ImGui().SetFont(ZE_GET_ASSET_PATH("Fonts/Arial.ttf"), 14.0f);
 
 	// Quick macro for just loading objects without needing their results besides error codes check

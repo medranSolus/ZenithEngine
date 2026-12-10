@@ -2453,10 +2453,6 @@ namespace ZE::GFX::Pipeline
 			settingsChange |= ImGui::ColorEdit3("##ambient_color", reinterpret_cast<float*>(&graph.execData.SettingsData.AmbientLight),
 				ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoLabel);
 			ImGui::EndDisabled();
-
-			bool ibl = Settings::GfxConfig.IsActiveIBL();
-			ImGui::Checkbox("Use IBL", &ibl);
-			Settings::GfxConfig.SetIBL(ibl);
 			ImGui::NewLine();
 		}
 

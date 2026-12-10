@@ -163,11 +163,11 @@ namespace ZE
 		return {};
 	}
 
-	Status Engine::ShowRenderGraphDebugUI() noexcept
+	Status Engine::ShowDebugUI() noexcept
 	{
 		if (Settings::GfxConfig.IsActiveImGui())
 		{
-			if (ImGui::BeginChild("##render_graph_settings"))
+			if (ImGui::BeginChild("##engine_settings"))
 			{
 				if (ImGui::CollapsingHeader("Engine info"))
 				{
@@ -207,6 +207,27 @@ namespace ZE
 					}
 					}
 
+					ImGui::Text("Current AHI:"); ImGui::SameLine();
+					switch (Settings::GetAudioApi())
+					{
+					default:
+						ZE_ENUM_UNHANDLED();
+					case AudioApiType::None:
+					{
+						ImGui::Text("No SFX");
+						break;
+					}
+					case AudioApiType::OpenAL:
+					{
+						ImGui::Text("OpenAL");
+						break;
+					}
+					case AudioApiType::XAudio2:
+					{
+						ImGui::Text("XAudio2");
+						break;
+					}
+					}
 					ImGui::NewLine();
 				}
 
@@ -234,6 +255,17 @@ namespace ZE
 						ImGui::EndDisabled();
 					}
 #endif
+					ImGui::NewLine();
+				}
+
+				if (ImGui::CollapsingHeader("Audio"))
+				{
+					float decibelsGain = audioDev.GetVolume();
+					if (GUI::InputClamp(-60.0f, FLT_MAX, decibelsGain,
+						ImGui::InputFloat("Master volume [dB]", &decibelsGain, 1.0f, 10.0f)))
+					{
+						ZE_CODE_RET_FAILED(audioDev.SetVolume(decibelsGain));
+					}
 					ImGui::NewLine();
 				}
 
@@ -307,6 +339,11 @@ namespace ZE
 						bool lensEffect = Settings::GfxConfig.IsActiveLensEffect();
 						ImGui::Checkbox("Lens Effect##enable", &lensEffect);
 						Settings::GfxConfig.SetLensEffect(lensEffect);
+#if !_ZE_MODE_RELEASE
+						bool debugView = Settings::GfxConfig.IsActiveDebugView();
+						ImGui::Checkbox("Debug view##enable", &debugView);
+						Settings::GfxConfig.SetDebugView(debugView);
+#endif
 					}
 					ImGui::NextColumn();
 					{
@@ -315,16 +352,22 @@ namespace ZE
 						ImGui::Checkbox("Depth of Field##enable", &dof);
 						Settings::GfxConfig.SetDOF(dof);
 						ImGui::EndDisabled();
-#if !_ZE_MODE_RELEASE
-						bool debugView = Settings::GfxConfig.IsActiveDebugView();
-						ImGui::Checkbox("Debug view##enable", &debugView);
-						Settings::GfxConfig.SetDebugView(debugView);
-#endif
+
+						bool ibl = Settings::GfxConfig.IsActiveIBL();
+						ImGui::Checkbox("Use IBL", &ibl);
+						Settings::GfxConfig.SetIBL(ibl);
 					}
 					ImGui::Columns(1);
 					ImGui::NewLine();
 				}
+
+				if (ImGui::CollapsingHeader("Render pass options"))
+				{
+					ImGui::BeginChild("##renderer_options", {}, ImGuiChildFlags_AlwaysUseWindowPadding);
 				ZE_EXPECT_RET_FAILED_CODE(flags[ExecuteUploadSync], graphBuilder.ShowCurrentPassesDebugUI(graphics.GetDevice(), assets, renderGraph));
+					ImGui::EndChild();
+					ImGui::NewLine();
+				}
 			}
 			ImGui::EndChild();
 		}
@@ -385,8 +428,6 @@ namespace ZE
 
 	Status Engine::EndFrame() noexcept
 	{
-		// TODO: add module for checking if all settings parameters are correct and decide on subsystems updates (like changing gfx API, swapchain recreation)
-
 		GFX::Device& dev = graphics.GetDevice();
 		GFX::CommandList& mainList = graphics.GetMainList();
 

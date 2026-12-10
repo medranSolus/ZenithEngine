@@ -50,7 +50,7 @@ namespace ZE
 		Status Init(const EngineParams& params) noexcept;
 		// Need to be called before starting first frame
 		Status Start(EID camera) noexcept;
-		Status ShowRenderGraphDebugUI() noexcept;
+		Status ShowDebugUI() noexcept;
 		// Returns number of update steps that have to be taken by simulations multiplied by delta time
 		Expected<double> BeginFrame(double deltaTime, U64 maxUpdateSteps) noexcept;
 		Status EndFrame() noexcept;
