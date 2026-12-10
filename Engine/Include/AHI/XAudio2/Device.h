@@ -26,5 +26,7 @@ namespace ZE::AHI::XAudio2
 		// Audio API Internal
 
 		constexpr IXAudio2* GetDevice() const noexcept { return device.Get(); }
+
+		U32 GetSampleRate() noexcept;
 	};
 }

@@ -21,8 +21,17 @@ namespace ZE::AHI::XAudio2
 		debugConf.LogTiming = true;
 		dev.device->SetDebugConfiguration(&debugConf, nullptr);
 #endif
+		if (sampleRate != XAUDIO2_DEFAULT_SAMPLERATE)
+			sampleRate = ComputeSampleRate(sampleRate);
 		ZE_XA2_RET_FAILED_EXPECT(dev.device->CreateMasteringVoice(&dev.masterVoice,
-			XAUDIO2_DEFAULT_CHANNELS, ComputeSampleRate(sampleRate), 0, nullptr, nullptr, AudioCategory_GameMedia));
+			XAUDIO2_DEFAULT_CHANNELS, sampleRate, 0, nullptr, nullptr, AudioCategory_GameMedia));
 		return dev;
+	}
+
+	U32 Device::GetSampleRate() noexcept
+	{
+		XAUDIO2_VOICE_DETAILS details = {};
+		masterVoice->GetVoiceDetails(&details);
+		return details.InputSampleRate;
 	}
 }
