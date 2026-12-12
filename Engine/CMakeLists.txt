@@ -82,12 +82,8 @@ file(GLOB_RECURSE SRC_LIST
     "${ZE_BUILD_INC_DIR}/*.h"
     "${AGILITY_INC_DIR}/*.h"
     "${EXT_INC_DIR}/*.h")
-# Enable only current OS+RHI
+# Enable only current OS+RHI+AHI
 current_config_compile_filter(SRC_LIST ${ENGINE_INC_DIR} ${SRC_DIR})
-# Manually specify RHI agnostic headers
-list(APPEND SRC_LIST
-    "${ENGINE_INC_DIR}/RHI/ApiType.h"
-    "${ENGINE_INC_DIR}/RHI/Backend.h")
 
 file(GLOB IMGUI_SRC_LIST
     "${IMGUI_DIR}/*.cpp"
