@@ -37,11 +37,11 @@ Third Party Distribution. You may permit distributors of your applications to co
 
 Distribution Requirements. For any code you distribute, you must:
 
-add significant primary functionality to it in your applications; 
+i. add significant primary functionality to it in your applications; 
 
-i.  require distributors and external end users to agree to terms that protect it and Microsoft at least as much as this agreement; and
+ii.  require distributors and external end users to agree to terms that protect it and Microsoft at least as much as this agreement; and
 
-ii. indemnify, defend, and hold harmless Microsoft from any claims, including attorneys’ fees, related to the distribution or use of your applications, except to the extent that any claim is based solely on the unmodified distributable code.
+iii. indemnify, defend, and hold harmless Microsoft from any claims, including attorneys’ fees, related to the distribution or use of your applications, except to the extent that any claim is based solely on the unmodified distributable code.
 
 Distribution Restrictions. You may not:
 

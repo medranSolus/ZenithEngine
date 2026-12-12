@@ -177,7 +177,7 @@ namespace ZE::GFX::Pipeline::RenderPass::UpscaleDLSS
 		{
 			ExecuteData& execData = *static_cast<ExecuteData*>(data);
 
-			ImGui::Text("Version 310.6.0 (built with)");
+			ImGui::Text("Version 310.9.16 (built with)");
 
 			ImGui::Columns(2, "##dlss_settings", false);
 			{

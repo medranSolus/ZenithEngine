@@ -175,7 +175,7 @@ Status App::ShowOptionsWindow() noexcept
 		if (ImGui::Button(demoWindow ? "Hide" : "Show"))
 			demoWindow = !demoWindow;
 
-		stat = engine.ShowRenderGraphDebugUI();
+		stat = engine.ShowDebugUI();
 	}
 	ImGui::End();
 	return stat;
